@@ -2,17 +2,23 @@ package ar.edu.utn.frsf.capitalhumano.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import ar.edu.utn.frsf.capitalhumano.config.ErroresValidacionException;
+import ar.edu.utn.frsf.capitalhumano.dto.AltaPlantillaDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PlantillaRespuestaDetalleDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PlantillaRespuestaDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorPlantillasRespuesta;
 
-/** Consulta de plantillas de respuesta; CU021 las usa para precargar la grilla. */
+/** CU024 (buscar opciones de respuesta) y CU029 (alta); CU021 las usa para precargar la grilla. */
 @RestController
 @RequestMapping("/plantillas")
 public class PlantillaController {
@@ -32,5 +38,15 @@ public class PlantillaController {
     @GetMapping("/{id}")
     public PlantillaRespuestaDetalleDTO obtenerPlantilla(@PathVariable int id) {
         return gestorPlantillasRespuesta.obtenerPlantilla(id);
+    }
+
+    /** CU029. Si el gestor devuelve errores, la respuesta es 400 con todos juntos. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public void altaPlantilla(@RequestBody AltaPlantillaDTO datos) {
+        List<String> errores = gestorPlantillasRespuesta.altaPlantilla(datos);
+        if (!errores.isEmpty()) {
+            throw new ErroresValidacionException(errores);
+        }
     }
 }
