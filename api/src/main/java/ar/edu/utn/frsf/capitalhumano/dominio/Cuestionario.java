@@ -7,6 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.EstrategiaCalculoPuntaje;
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.FabricaEstrategiaCalculo;
 import ar.edu.utn.frsf.capitalhumano.dominio.estado.IEstadoCuestionario;
 
 /**
@@ -30,6 +32,8 @@ public class Cuestionario {
     private Candidato candidato;
     private Evaluacion evaluacion;
     private IEstadoCuestionario estado;
+    /** Patron Strategy: formula con la que se calculan los totales. */
+    private EstrategiaCalculoPuntaje estrategiaCalculo = FabricaEstrategiaCalculo.porDefecto();
     private List<BloquePreguntas> bloques = new ArrayList<>();
     private List<ResultadoCompetencia> resultados = new ArrayList<>();
 
@@ -148,6 +152,7 @@ public class Cuestionario {
      */
     public void calcularPuntaje() {
         Map<String, Double> sumaPorFactor = new LinkedHashMap<>();
+        Map<String, Integer> cantidadPorFactor = new LinkedHashMap<>();
         Map<String, Factor> factores = new LinkedHashMap<>();
         for (BloquePreguntas b : bloques) {
             for (PreguntaCuestionario pc : b.getPreguntas()) {
@@ -158,6 +163,7 @@ public class Cuestionario {
                 factores.putIfAbsent(f.getCodigo(), f);
                 double obtenida = pc.getPonderacionObtenida() == null ? 0 : pc.getPonderacionObtenida();
                 sumaPorFactor.merge(f.getCodigo(), obtenida, Double::sum);
+                cantidadPorFactor.merge(f.getCodigo(), 1, Integer::sum);
             }
         }
 
@@ -170,17 +176,15 @@ public class Cuestionario {
             }
             ResultadoCompetencia rc = porCompetencia.computeIfAbsent(c.getCodigo(),
                     k -> new ResultadoCompetencia(c));
-            double totalFactor = sumaPorFactor.get(entrada.getKey()) / Factor.MINIMO_PREGUNTAS;
+            double totalFactor = estrategiaCalculo.calcularTotalFactor(
+                    sumaPorFactor.get(entrada.getKey()), cantidadPorFactor.get(entrada.getKey()));
             rc.agregarResultadoFactor(new ResultadoFactor(f, totalFactor));
         }
 
         resultados.clear();
         for (ResultadoCompetencia rc : porCompetencia.values()) {
-            double promedio = rc.getResultadosFactor().stream()
-                    .mapToDouble(ResultadoFactor::getTotalFactor)
-                    .average()
-                    .orElse(0);
-            rc.setTotalCompetencia(promedio);
+            rc.setTotalCompetencia(estrategiaCalculo.calcularTotalCompetencia(
+                    rc.getResultadosFactor().stream().map(ResultadoFactor::getTotalFactor).toList()));
             resultados.add(rc);
         }
     }
@@ -324,5 +328,13 @@ public class Cuestionario {
 
     public void setResultados(List<ResultadoCompetencia> resultados) {
         this.resultados = resultados;
+    }
+
+    public EstrategiaCalculoPuntaje getEstrategiaCalculo() {
+        return estrategiaCalculo;
+    }
+
+    public void setEstrategiaCalculo(EstrategiaCalculoPuntaje estrategiaCalculo) {
+        this.estrategiaCalculo = estrategiaCalculo;
     }
 }
