@@ -17,4 +17,8 @@ public interface PreguntaDAO {
     List<Pregunta> buscarPorFiltros(String codigoCompetencia, String codigoFactor, String nombre);
 
     boolean existePregunta(String codigoCompetencia, String codigoFactor, String nombre, String enunciado);
+
+    /** Igual que {@link #existePregunta}, pero ignorando la pregunta que se esta modificando (CU022). */
+    boolean existeOtraPregunta(String codigoCompetencia, String codigoFactor, String nombre, String enunciado,
+            String codigoExcluida);
 }
