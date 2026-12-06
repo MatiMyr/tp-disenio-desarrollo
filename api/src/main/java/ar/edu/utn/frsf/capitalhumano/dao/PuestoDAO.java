@@ -16,6 +16,7 @@ public interface PuestoDAO {
 
     List<Puesto> buscarPorFiltros(String codigo, String nombre, String empresa);
 
+    /** Indica si ya hay un puesto (incluso dado de baja) con ese código o nombre. */
     boolean existeCodigoONombre(String codigo, String nombre);
 
     boolean estaEnUso(String codigo);

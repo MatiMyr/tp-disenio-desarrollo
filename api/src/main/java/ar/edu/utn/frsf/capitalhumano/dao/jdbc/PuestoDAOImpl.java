@@ -107,7 +107,7 @@ public class PuestoDAOImpl implements PuestoDAO {
     @Override
     public boolean existeCodigoONombre(String codigo, String nombre) {
         Integer cantidad = jdbc.queryForObject("""
-                SELECT count(*) FROM puesto WHERE NOT eliminado AND (codigo = ? OR upper(nombre) = upper(?))
+                SELECT count(*) FROM puesto WHERE codigo = ? OR upper(nombre) = upper(?)
                 """, Integer.class, codigo, nombre);
         return cantidad != null && cantidad > 0;
     }
