@@ -157,4 +157,27 @@ public class FactorDAOImpl implements FactorDAO {
                 """, Integer.class, codigoCompetencia, orden);
         return cantidad != null && cantidad > 0;
     }
+
+    @Override
+    public boolean existeCodigo(String codigo) {
+        Integer cantidad = jdbc.queryForObject(
+                "SELECT count(*) FROM factor WHERE UPPER(codigo) = UPPER(?)", Integer.class, codigo);
+        return cantidad != null && cantidad > 0;
+    }
+
+    @Override
+    public boolean existeNombre(String nombre) {
+        Integer cantidad = jdbc.queryForObject(
+                "SELECT count(*) FROM factor WHERE NOT eliminado AND UPPER(nombre) = UPPER(?)",
+                Integer.class, nombre);
+        return cantidad != null && cantidad > 0;
+    }
+
+    @Override
+    public List<Integer> buscarOrdenesOcupados(String codigoCompetencia) {
+        return jdbc.queryForList("""
+                SELECT nro_orden FROM factor
+                WHERE NOT eliminado AND codigo_competencia = ? ORDER BY nro_orden
+                """, Integer.class, codigoCompetencia);
+    }
 }
