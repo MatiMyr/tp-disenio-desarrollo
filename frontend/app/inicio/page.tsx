@@ -27,6 +27,7 @@ const COLUMNAS: Columna[] = [
     numero: '1',
     titulo: 'Configuración',
     accesos: [
+      { cu: 'CU006', titulo: 'Importar Candidatos', ruta: '/candidatos/importar' },
       { cu: 'CU008', titulo: 'Gestionar Puestos' },
       { cu: 'CU009', titulo: 'Dar de Alta Puesto' },
       { cu: 'CU020', titulo: 'Gestionar Preguntas', ruta: '/preguntas' },
