@@ -2,6 +2,7 @@ package ar.edu.utn.frsf.capitalhumano.controller;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.PuestoDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorReportes;
 
 /** CU028. Solo traduce HTTP a llamadas a GestorReportes. */
+@Tag(name = "Orden de mérito (CU028)")
 @RestController
 @RequestMapping("/reportes/orden-merito")
 public class ReporteController {

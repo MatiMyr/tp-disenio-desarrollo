@@ -3,6 +3,7 @@ package ar.edu.utn.frsf.capitalhumano.controller;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +19,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.CuestionarioAsignadoDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorAutenticacion;
 
 /** CU001. Solo traduce HTTP a llamadas al gestor. */
+@Tag(name = "Autenticación (CU001)")
 @RestController
 @RequestMapping("/auth")
 public class AuthController {

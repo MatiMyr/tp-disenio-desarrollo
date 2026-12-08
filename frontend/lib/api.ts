@@ -65,6 +65,50 @@ export const api = {
   put: <T,>(ruta: string, cuerpo?: unknown) => pedir<T>(ruta, 'PUT', cuerpo ?? {}),
   delete: <T,>(ruta: string) => pedir<T>(ruta, 'DELETE'),
 
+  /**
+   * Sube un archivo (multipart) informando el avance del envío, de 0 a 100.
+   * Usa XMLHttpRequest porque fetch no informa el progreso de subida.
+   */
+  subir: <T,>(ruta: string, archivo: File, alAvanzar?: (porcentaje: number) => void) =>
+    new Promise<T>((resolver, rechazar) => {
+      const formulario = new FormData();
+      formulario.append('archivo', archivo);
+      const peticion = new XMLHttpRequest();
+      peticion.open('POST', `/api${ruta}`);
+      const usuario = consultorActual();
+      if (usuario) {
+        peticion.setRequestHeader('X-Usuario', usuario);
+      }
+      peticion.upload.onprogress = (evento) => {
+        if (alAvanzar && evento.lengthComputable) {
+          alAvanzar(Math.round((evento.loaded / evento.total) * 100));
+        }
+      };
+      peticion.onerror = () => rechazar(new ErrorApi(['No se pudo conectar con el servidor'], 0));
+      peticion.onload = () => {
+        let cuerpo: unknown;
+        try {
+          cuerpo = peticion.responseText ? JSON.parse(peticion.responseText) : undefined;
+        } catch {
+          cuerpo = undefined;
+        }
+        if (peticion.status >= 200 && peticion.status < 300) {
+          resolver(cuerpo as T);
+          return;
+        }
+        const errores = (cuerpo as { errores?: unknown } | undefined)?.errores;
+        rechazar(
+          new ErrorApi(
+            Array.isArray(errores) && errores.length > 0
+              ? (errores as string[])
+              : [`Error ${peticion.status} al llamar al servidor`],
+            peticion.status,
+          ),
+        );
+      };
+      peticion.send(formulario);
+    }),
+
   /** Pide un archivo al backend y lo descarga con el navegador. */
   descargar: async (ruta: string, cuerpo?: unknown) => {
     const respuesta = await fetch(`/api${ruta}`, {

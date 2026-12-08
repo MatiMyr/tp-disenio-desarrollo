@@ -2,6 +2,7 @@ package ar.edu.utn.frsf.capitalhumano.controller;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -23,6 +24,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.CompetenciaEvaluableDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorEvaluaciones;
 
 /** CU025. Solo traduce HTTP a llamadas a GestorEvaluaciones. */
+@Tag(name = "Evaluaciones (CU025)")
 @RestController
 @RequestMapping("/evaluaciones")
 public class EvaluacionController {

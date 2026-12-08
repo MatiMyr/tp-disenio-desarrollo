@@ -1,5 +1,6 @@
 package ar.edu.utn.frsf.capitalhumano.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,6 +12,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.ConfiguracionDTO;
  * Expone los parámetros de configuración que las pantallas necesitan para
  * armarse. Hoy solo la cantidad de candidatos por página de CU025.
  */
+@Tag(name = "Configuración")
 @RestController
 @RequestMapping("/configuracion")
 public class ConfiguracionController {

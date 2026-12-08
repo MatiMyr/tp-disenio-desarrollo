@@ -49,7 +49,9 @@ public class CandidatoDAOImpl implements CandidatoDAO {
         for (Candidato c : candidatos) {
             boolean existe = buscarPorNroCandidato(c.getNroCandidato()) != null;
             guardar(c);
-            if (existe) {
+            if (c.isEliminado()) {
+                resultado.setCandidatosEliminados(resultado.getCandidatosEliminados() + 1);
+            } else if (existe) {
                 resultado.setCandidatosActualizados(resultado.getCandidatosActualizados() + 1);
             } else {
                 resultado.setCandidatosCreados(resultado.getCandidatosCreados() + 1);

@@ -2,6 +2,7 @@ package ar.edu.utn.frsf.capitalhumano.controller;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +17,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.RespuestaSeleccionadaDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorCuestionarios;
 
 /** CU026. Solo traduce HTTP a llamadas a GestorCuestionarios. */
+@Tag(name = "Cuestionarios (CU026)")
 @RestController
 @RequestMapping("/cuestionarios")
 public class CuestionarioController {

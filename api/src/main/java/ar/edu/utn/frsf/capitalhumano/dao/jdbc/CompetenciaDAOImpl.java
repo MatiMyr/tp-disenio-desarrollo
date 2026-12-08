@@ -78,6 +78,14 @@ public class CompetenciaDAOImpl implements CompetenciaDAO {
     }
 
     @Override
+    public boolean existeCodigoONombre(String codigo, String nombre) {
+        Integer cantidad = jdbc.queryForObject("""
+                SELECT count(*) FROM competencia WHERE codigo = ? OR upper(nombre) = upper(?)
+                """, Integer.class, codigo, nombre);
+        return cantidad != null && cantidad > 0;
+    }
+
+    @Override
     public boolean estaEnUso(String codigo) {
         Integer cantidad = jdbc.queryForObject("""
                 SELECT count(*) FROM competencia_requerida WHERE codigo_competencia = ?

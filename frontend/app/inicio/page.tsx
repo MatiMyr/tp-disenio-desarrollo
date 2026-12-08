@@ -27,10 +27,15 @@ const COLUMNAS: Columna[] = [
     numero: '1',
     titulo: 'Configuración',
     accesos: [
+      { cu: 'CU006', titulo: 'Importar Candidatos', ruta: '/candidatos/importar' },
       { cu: 'CU008', titulo: 'Gestionar Puestos' },
-      { cu: 'CU009', titulo: 'Dar de Alta Puesto' },
+      { cu: 'CU009', titulo: 'Dar de Alta Puesto', ruta: '/puestos/nueva' },
+      { cu: 'CU013', titulo: 'Dar de Alta Competencia', ruta: '/competencias/nueva' },
       { cu: 'CU020', titulo: 'Gestionar Preguntas', ruta: '/preguntas' },
       { cu: 'CU021', titulo: 'Dar de Alta Pregunta', ruta: '/preguntas/nueva' },
+      { cu: 'CU017', titulo: 'Dar de Alta Factor', ruta: '/factores/nueva' },
+      { cu: 'CU024', titulo: 'Gestionar Opciones de Respuestas', ruta: '/opciones' },
+      { cu: 'CU029', titulo: 'Dar de Alta Opción de Respuesta', ruta: '/opciones/nueva' },
     ],
   },
   {

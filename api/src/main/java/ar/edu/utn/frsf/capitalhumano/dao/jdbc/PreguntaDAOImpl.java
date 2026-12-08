@@ -140,4 +140,24 @@ public class PreguntaDAOImpl implements PreguntaDAO {
                 """, Integer.class, codigoFactor, codigoCompetencia, nombre, enunciado);
         return cantidad != null && cantidad > 0;
     }
+
+    /**
+     * CU022, observacion 1: al modificar, la pregunta tampoco puede repetir nombre ni
+     * enunciado de otra pregunta del factor (ella misma queda afuera de la comparacion).
+     */
+    @Override
+    public boolean existeOtraPregunta(String codigoCompetencia, String codigoFactor, String nombre,
+            String enunciado, String codigoExcluida) {
+        Integer cantidad = jdbc.queryForObject("""
+                SELECT count(*)
+                FROM pregunta p
+                JOIN factor f ON f.codigo = p.codigo_factor
+                WHERE NOT p.eliminado
+                  AND p.codigo <> ?
+                  AND p.codigo_factor = ?
+                  AND f.codigo_competencia = ?
+                  AND (upper(p.nombre) = upper(?) OR upper(p.enunciado) = upper(?))
+                """, Integer.class, codigoExcluida, codigoFactor, codigoCompetencia, nombre, enunciado);
+        return cantidad != null && cantidad > 0;
+    }
 }
