@@ -8,6 +8,7 @@ import { CampoSelect, CampoTexto } from '@/components/Campo';
 import Encabezado from '@/components/Encabezado';
 import Grilla from '@/components/Grilla';
 import Mensaje, { ListaErrores } from '@/components/Mensaje';
+import Modal from '@/components/Modal';
 import Panel from '@/components/Panel';
 import { useConsultor } from '@/components/SesionConsultor';
 import { api, mensajesDeError } from '@/lib/api';
@@ -38,6 +39,9 @@ export default function PantallaGestionPreguntas() {
   const [buscado, setBuscado] = useState(false);
   const [errores, setErrores] = useState<string[]>([]);
   const [faltaCriterio, setFaltaCriterio] = useState(false);
+  // CU023: 'confirmar' pide la confirmación; 'eliminada' muestra el cartel final
+  const [baja, setBaja] = useState<'confirmar' | 'eliminada' | null>(null);
+  const [nombreBaja, setNombreBaja] = useState('');
 
   useEffect(() => {
     api
@@ -80,6 +84,25 @@ export default function PantallaGestionPreguntas() {
       setSeleccionada(null);
       setBuscado(true);
     } catch (e) {
+      setErrores(mensajesDeError(e));
+    }
+  }
+
+  const preguntaSeleccionada = resultados.find((p) => p.codigo === seleccionada);
+
+  /** CU023: baja lógica de la pregunta elegida. */
+  async function eliminar() {
+    if (!preguntaSeleccionada) {
+      return;
+    }
+    try {
+      await api.delete(`/preguntas/${preguntaSeleccionada.codigo}`);
+      setNombreBaja(preguntaSeleccionada.nombrePregunta);
+      setBaja('eliminada');
+      setResultados((previos) => previos.filter((p) => p.codigo !== preguntaSeleccionada.codigo));
+      setSeleccionada(null);
+    } catch (e) {
+      setBaja(null);
       setErrores(mensajesDeError(e));
     }
   }
@@ -175,15 +198,58 @@ export default function PantallaGestionPreguntas() {
             <Boton tipo="primary" onClick={() => router.push('/preguntas/nueva')}>
               + Nuevo
             </Boton>
-            <Boton tipo="primary" deshabilitado titulo="CU022: no entra en esta entrega">
+            <Boton
+              tipo="primary"
+              deshabilitado={!seleccionada}
+              titulo={seleccionada ? undefined : 'Seleccione una pregunta de la grilla'}
+              onClick={() => router.push(`/preguntas/${seleccionada}`)}
+            >
               ✎ Modificar
             </Boton>
-            <Boton tipo="danger" deshabilitado titulo="CU023: no entra en esta entrega">
+            <Boton
+              tipo="danger"
+              deshabilitado={!seleccionada}
+              titulo={seleccionada ? undefined : 'Seleccione una pregunta de la grilla'}
+              onClick={() => setBaja('confirmar')}
+            >
               ✕ Eliminar
             </Boton>
           </div>
         </section>
       </div>
+
+      {baja === 'confirmar' && preguntaSeleccionada && (
+        <Modal
+          titulo="⚠ Eliminar pregunta"
+          colorTitulo="var(--danger)"
+          acciones={
+            <>
+              <Boton onClick={() => setBaja(null)}>CANCELAR</Boton>
+              <Boton tipo="danger" onClick={eliminar}>
+                ELIMINAR
+              </Boton>
+            </>
+          }
+        >
+          Los datos de la pregunta <strong>«{preguntaSeleccionada.nombrePregunta}»</strong> serán
+          eliminados del sistema.
+        </Modal>
+      )}
+
+      {baja === 'eliminada' && (
+        <Modal
+          titulo="Pregunta eliminada"
+          colorTitulo="var(--success)"
+          centrado
+          acciones={
+            <Boton tipo="success" onClick={() => setBaja(null)}>
+              Aceptar
+            </Boton>
+          }
+        >
+          Los datos de la pregunta <strong>«{nombreBaja}»</strong> han sido eliminados del sistema.
+        </Modal>
+      )}
     </div>
   );
 }
