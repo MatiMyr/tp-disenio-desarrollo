@@ -31,6 +31,8 @@ const COLUMNAS: Columna[] = [
       { cu: 'CU009', titulo: 'Dar de Alta Puesto' },
       { cu: 'CU020', titulo: 'Gestionar Preguntas', ruta: '/preguntas' },
       { cu: 'CU021', titulo: 'Dar de Alta Pregunta', ruta: '/preguntas/nueva' },
+      { cu: 'CU024', titulo: 'Gestionar Opciones de Respuestas', ruta: '/opciones' },
+      { cu: 'CU029', titulo: 'Dar de Alta Opción de Respuesta', ruta: '/opciones/nueva' },
     ],
   },
   {
