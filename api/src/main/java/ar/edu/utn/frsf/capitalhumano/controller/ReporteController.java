@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ar.edu.utn.frsf.capitalhumano.dto.ArchivoDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.EvaluacionDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.OrdenMeritoDTO;
-import ar.edu.utn.frsf.capitalhumano.dto.PuestoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.PuestoOrdenMeritoDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorReportes;
 
 /** CU028. Solo traduce HTTP a llamadas a GestorReportes. */
@@ -41,7 +41,7 @@ public class ReporteController {
     }
 
     @GetMapping("/puestos")
-    public List<PuestoDTO> buscarPuestos(
+    public List<PuestoOrdenMeritoDTO> buscarPuestos(
             @RequestParam(required = false) String codigo,
             @RequestParam(required = false) String nombre,
             @RequestParam(required = false) String empresa) {

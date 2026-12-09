@@ -27,7 +27,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.SeccionInformeDTO;
 
 /**
  * Adaptador de impresión: arma el PDF A4 vertical con el diseño de los informes
- * de EvalPro (encabezado, datos, secciones, resumen y firma).
+ * de Capit@l Humano (encabezado, datos, secciones, resumen y firma).
  */
 @Component
 public class AdaptadorImpresora implements IImpresora {
@@ -85,7 +85,7 @@ public class AdaptadorImpresora implements IImpresora {
         tabla.addCell(logo);
 
         Paragraph organizacion = new Paragraph();
-        organizacion.add(new Phrase("EvalPro — Sistema de Evaluación de Perfiles\n",
+        organizacion.add(new Phrase("Capit@l Humano — Sistema de Evaluación de Perfiles\n",
                 FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, TINTA)));
         organizacion.add(new Phrase("Gestión de Evaluaciones",
                 FontFactory.getFont(FontFactory.HELVETICA, 8, MEDIO)));

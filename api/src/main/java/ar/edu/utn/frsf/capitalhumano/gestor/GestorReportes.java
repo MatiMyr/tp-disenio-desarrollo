@@ -29,7 +29,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.EvaluacionDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.InformeDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.OrdenMeritoDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.ParDTO;
-import ar.edu.utn.frsf.capitalhumano.dto.PuestoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.PuestoOrdenMeritoDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.SeccionInformeDTO;
 import ar.edu.utn.frsf.capitalhumano.externo.IImpresora;
 
@@ -55,10 +55,30 @@ public class GestorReportes {
         this.impresora = impresora;
     }
 
-    public List<PuestoDTO> buscarPuestos(String codigo, String nombre, String empresa) {
+    /**
+     * Paso 4: puestos que coinciden con la búsqueda, con la cantidad de candidatos
+     * evaluados y de evaluaciones completas (todos sus cuestionarios completos).
+     */
+    public List<PuestoOrdenMeritoDTO> buscarPuestos(String codigo, String nombre, String empresa) {
         return puestoDAO.buscarPorFiltros(codigo, nombre, empresa).stream()
-                .map(p -> new PuestoDTO(p.getCodigo(), p.getNombre(), p.getEmpresa()))
+                .map(this::aFilaDePuesto)
                 .toList();
+    }
+
+    private PuestoOrdenMeritoDTO aFilaDePuesto(Puesto puesto) {
+        int candidatos = 0;
+        int evaluacionesCompletas = 0;
+        for (Evaluacion evaluacion : evaluacionDAO.buscarPorPuesto(puesto)) {
+            List<Cuestionario> cuestionarios = cuestionarioDAO.buscarPorEvaluacion(evaluacion);
+            candidatos += cuestionarios.size();
+            boolean completa = !cuestionarios.isEmpty() && cuestionarios.stream()
+                    .allMatch(c -> EstadoCuestionario.COMPLETO.name().equals(c.obtenerEstado()));
+            if (completa) {
+                evaluacionesCompletas++;
+            }
+        }
+        return new PuestoOrdenMeritoDTO(puesto.getCodigo(), puesto.getNombre(), puesto.getEmpresa(),
+                candidatos, evaluacionesCompletas);
     }
 
     /** Paso 6.A: si el puesto no tiene evaluaciones, la lista vuelve vacía. */
@@ -177,7 +197,7 @@ public class GestorReportes {
                 "Reporte de clasificación de candidatos evaluados para el puesto",
                 "OM-" + puesto.getCodigo() + "-" + LocalDateTime.now().format(FORMATO_ARCHIVO),
                 ahora, datos, secciones, resumen, emitidoPor,
-                "EvalPro · Orden de mérito · CU028");
+                "Capit@l Humano · Orden de mérito · CU028");
 
         String nombreArchivo = LocalDateTime.now().format(FORMATO_ARCHIVO) + "-Orden-de-Merito.pdf";
         try {

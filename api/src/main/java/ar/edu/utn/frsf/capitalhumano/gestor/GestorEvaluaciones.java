@@ -259,7 +259,7 @@ public class GestorEvaluaciones {
         // Mismo contenido que el informe de claves: datos del proceso, la grilla
         // de candidatos y la nota de confidencialidad
         List<List<String>> datos = new ArrayList<>();
-        datos.add(List.of("EvalPro - Lista de candidatos y claves de acceso"));
+        datos.add(List.of("Capit@l Humano - Lista de candidatos y claves de acceso"));
         datos.add(List.of("Puesto / función:", nombrePuesto));
         datos.add(List.of("Fecha de generación:",
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))));
