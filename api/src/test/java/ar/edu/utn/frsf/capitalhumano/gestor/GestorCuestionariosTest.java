@@ -235,6 +235,35 @@ class GestorCuestionariosTest {
     }
 
     @Test
+    void responderBloqueYaRespondidoLanzaReglaDeNegocio() {
+        BloquePreguntas respondido = bloqueConUnaPregunta(1);
+        respondido.setRespondido(true);
+        when(cuestionarioDAO.buscarPorId(ID)).thenReturn(cuestionario);
+        when(cuestionario.estaActivo()).thenReturn(true);
+        when(cuestionario.buscarBloque(1)).thenReturn(respondido);
+
+        BloqueRespondidoDTO dto = new BloqueRespondidoDTO(ID, 1, List.of(new RespuestaSeleccionadaDTO(11, 5)));
+        ReglaNegocioException e = assertThrows(ReglaNegocioException.class, () -> gestor.responderBloque(dto));
+
+        assertTrue(e.getMessage().contains("ya fue respondido"));
+        verify(cuestionario, never()).responderBloque(anyInt(), anyMap());
+    }
+
+    @Test
+    void responderUnBloqueSalteandoElOrdenLanzaReglaDeNegocio() {
+        when(cuestionarioDAO.buscarPorId(ID)).thenReturn(cuestionario);
+        when(cuestionario.estaActivo()).thenReturn(true);
+        when(cuestionario.buscarBloque(2)).thenReturn(bloqueConUnaPregunta(2));
+        when(cuestionario.primerBloqueSinResponder()).thenReturn(bloqueConUnaPregunta(1));
+
+        BloqueRespondidoDTO dto = new BloqueRespondidoDTO(ID, 2, List.of(new RespuestaSeleccionadaDTO(11, 5)));
+        ReglaNegocioException e = assertThrows(ReglaNegocioException.class, () -> gestor.responderBloque(dto));
+
+        assertTrue(e.getMessage().contains("en orden"));
+        verify(cuestionario, never()).responderBloque(anyInt(), anyMap());
+    }
+
+    @Test
     void responderBloqueIncompletoInformaLasPreguntasSinResponder() {
         when(cuestionarioDAO.buscarPorId(ID)).thenReturn(cuestionario);
         when(cuestionario.estaActivo()).thenReturn(true);
