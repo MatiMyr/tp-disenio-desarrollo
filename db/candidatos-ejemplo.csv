@@ -1,3 +1,6 @@
 Nro candidato;Apellido;Nombre;Nro documento;Tipo documento;Fecha de nacimiento (aaaa-mm-dd);Género (H/M);Nacionalidad;Email;Escolaridad;Eliminado (True/False)
 9001;Sosa;Lucía;40123456;DNI;1998-03-14;M;Argentina;lucia.sosa@mail.com;Universitario completo;False
 9002;Ferreyra;Tomás;38765432;DNI;1995-11-02;H;Argentina;tomas.ferreyra@mail.com;Terciario completo;False
+9003;Benítez;Rocío;AC987654;PP;2000-06-30;M;Paraguaya;rocio.benitez@mail.com;Secundario completo;False
+1008;Díaz;Tomás;30000008;DNI;1997-04-14;H;Argentina;tomas.diaz@empresa.com;Universitario completo;False
+1010;Torres;Nicolás;30000010;DNI;1991-02-27;H;Argentina;nicolas.torres@mail.com;Universitario completo;True

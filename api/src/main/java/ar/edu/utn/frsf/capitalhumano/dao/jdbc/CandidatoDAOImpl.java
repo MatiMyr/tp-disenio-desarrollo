@@ -101,8 +101,13 @@ public class CandidatoDAOImpl implements CandidatoDAO {
                 """,
                 candidato.getNroCandidato(), candidato.getApellido(), candidato.getNombre(),
                 candidato.getTipoDocumento().name(), candidato.getNroDocumento(),
-                candidato.getFechaNacimiento(), String.valueOf(candidato.getGenero()),
+                candidato.getFechaNacimiento(), generoParaGuardar(candidato.getGenero()),
                 candidato.getNacionalidad(), candidato.getEmail(), candidato.getEscolaridad(),
                 candidato.isEliminado());
+    }
+
+    /** H o M; si el CSV no trae el género se guarda NULL (la columna solo admite H o M). */
+    private static String generoParaGuardar(char genero) {
+        return genero == 'H' || genero == 'M' ? String.valueOf(genero) : null;
     }
 }

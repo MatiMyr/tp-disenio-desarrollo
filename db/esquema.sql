@@ -20,7 +20,7 @@ CREATE TABLE candidato (
     tipo_documento      VARCHAR(3)   NOT NULL CHECK (tipo_documento IN ('DNI','LE','LC','PP')),
     nro_documento       VARCHAR(20)  NOT NULL,
     fecha_nacimiento    DATE,
-    genero              CHAR(1),
+    genero              CHAR(1)      CHECK (genero IN ('H','M')),   -- H = hombre, M = mujer (CSV de CU006)
     nacionalidad        VARCHAR(50),
     email               VARCHAR(100),
     escolaridad         VARCHAR(50),

@@ -2,6 +2,8 @@
 -- Se corre después de esquema.sql:  psql -d capital_humano -f esquema.sql -f datos-prueba.sql
 --
 -- Qué permite probar:
+--   CU006        db/candidatos-ejemplo.csv: la primera importación crea 3 (9001-9003), actualiza 1 (1008, cambia
+--                el email) y elimina 1 (1010). Si se importa de nuevo, 9001-9003 y 1008 cuentan como actualizados.
 --   CU020-CU023  preguntas con sus opciones (9 factores, 25 preguntas)
 --   CU024-CU031  3 plantillas de respuesta
 --   CU025        puestos PU01 y PU02 evaluables; PU03 NO evaluable (Negociación tiene 1 sola pregunta -> 9.A)
@@ -30,17 +32,18 @@ INSERT INTO parametro (clave, valor) VALUES
 INSERT INTO consultor (nombre_usuario) VALUES ('consultor'), ('mmeyer');
 
 -- ---------------- Candidatos ----------------
+-- Género con la misma codificación que el CSV de CU006: H = hombre, M = mujer
 INSERT INTO candidato (nro_candidato, apellido, nombre, tipo_documento, nro_documento, fecha_nacimiento, genero, nacionalidad, email, escolaridad) VALUES
- (1001, 'Gómez',     'Lucía',     'DNI', '30000001', '1995-03-12', 'F', 'Argentina', 'lucia.gomez@mail.com',     'Universitario completo'),
- (1002, 'Pérez',     'Martín',    'DNI', '30000002', '1992-07-25', 'M', 'Argentina', 'martin.perez@mail.com',    'Universitario completo'),
- (1003, 'Fernández', 'Carla',     'DNI', '30000003', '1998-11-02', 'F', 'Argentina', 'carla.fernandez@mail.com', 'Universitario incompleto'),
- (1004, 'López',     'Diego',     'DNI', '30000004', '1990-01-30', 'M', 'Argentina', 'diego.lopez@mail.com',     'Terciario completo'),
- (1005, 'Martínez',  'Sofía',     'DNI', '30000005', '1996-05-18', 'F', 'Uruguaya',  'sofia.martinez@mail.com',  'Universitario completo'),
- (1006, 'Romero',    'Juan',      'DNI', '30000006', '1993-09-09', 'M', 'Argentina', 'juan.romero@mail.com',     'Secundario completo'),
- (1007, 'Sosa',      'Valentina', 'DNI', '30000007', '1999-12-01', 'F', 'Argentina', 'valentina.sosa@mail.com',  'Universitario incompleto'),
- (1008, 'Díaz',      'Tomás',     'DNI', '30000008', '1997-04-14', 'M', 'Argentina', 'tomas.diaz@mail.com',      'Universitario completo'),
- (1009, 'Álvarez',   'Camila',    'PP',  'AB123456', '1994-08-21', 'F', 'Chilena',   'camila.alvarez@mail.com',  'Terciario completo'),
- (1010, 'Torres',    'Nicolás',   'DNI', '30000010', '1991-02-27', 'M', 'Argentina', 'nicolas.torres@mail.com',  'Universitario completo');
+ (1001, 'Gómez',     'Lucía',     'DNI', '30000001', '1995-03-12', 'M', 'Argentina', 'lucia.gomez@mail.com',     'Universitario completo'),
+ (1002, 'Pérez',     'Martín',    'DNI', '30000002', '1992-07-25', 'H', 'Argentina', 'martin.perez@mail.com',    'Universitario completo'),
+ (1003, 'Fernández', 'Carla',     'DNI', '30000003', '1998-11-02', 'M', 'Argentina', 'carla.fernandez@mail.com', 'Universitario incompleto'),
+ (1004, 'López',     'Diego',     'DNI', '30000004', '1990-01-30', 'H', 'Argentina', 'diego.lopez@mail.com',     'Terciario completo'),
+ (1005, 'Martínez',  'Sofía',     'DNI', '30000005', '1996-05-18', 'M', 'Uruguaya',  'sofia.martinez@mail.com',  'Universitario completo'),
+ (1006, 'Romero',    'Juan',      'DNI', '30000006', '1993-09-09', 'H', 'Argentina', 'juan.romero@mail.com',     'Secundario completo'),
+ (1007, 'Sosa',      'Valentina', 'DNI', '30000007', '1999-12-01', 'M', 'Argentina', 'valentina.sosa@mail.com',  'Universitario incompleto'),
+ (1008, 'Díaz',      'Tomás',     'DNI', '30000008', '1997-04-14', 'H', 'Argentina', 'tomas.diaz@mail.com',      'Universitario completo'),
+ (1009, 'Álvarez',   'Camila',    'PP',  'AB123456', '1994-08-21', 'M', 'Chilena',   'camila.alvarez@mail.com',  'Terciario completo'),
+ (1010, 'Torres',    'Nicolás',   'DNI', '30000010', '1991-02-27', 'H', 'Argentina', 'nicolas.torres@mail.com',  'Universitario completo');
 
 -- ---------------- Competencias y factores ----------------
 INSERT INTO competencia (codigo, nombre, descripcion, tipo) VALUES
