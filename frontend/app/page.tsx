@@ -142,6 +142,7 @@ export default function PantallaIngreso() {
                     opciones={TIPOS_DOCUMENTO}
                   />
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Número de documento"
                     obligatorio
                     valor={nroDocumento}
@@ -152,6 +153,7 @@ export default function PantallaIngreso() {
                 </div>
                 <div className="form-row">
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Clave de ingreso"
                     obligatorio
                     ancho="full"
@@ -166,6 +168,7 @@ export default function PantallaIngreso() {
               <>
                 <div className="form-row">
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Usuario"
                     obligatorio
                     ancho="full"
@@ -176,6 +179,7 @@ export default function PantallaIngreso() {
                 </div>
                 <div className="form-row">
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Contraseña"
                     obligatorio
                     ancho="full"

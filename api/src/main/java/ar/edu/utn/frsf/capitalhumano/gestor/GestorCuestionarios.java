@@ -103,6 +103,16 @@ public class GestorCuestionarios {
             throw new NoEncontradoException("No existe el bloque " + bloqueRespondido.nroBloque());
         }
 
+        // un bloque ya respondido no se puede volver a contestar ni saltear el orden de los bloques
+        if (bloque.isRespondido()) {
+            throw new ReglaNegocioException("El bloque " + bloque.getNroBloque() + " ya fue respondido");
+        }
+        BloquePreguntas pendiente = cuestionario.primerBloqueSinResponder();
+        if (pendiente != null && pendiente.getNroBloque() != bloque.getNroBloque()) {
+            throw new ReglaNegocioException("Debe responder los bloques en orden: falta el bloque "
+                    + pendiente.getNroBloque());
+        }
+
         List<String> sinResponder = preguntasSinResponder(bloque, bloqueRespondido.respuestas());
         if (!sinResponder.isEmpty()) {
             // 6.A: se mantiene el bloque y lo que ya estaba respondido

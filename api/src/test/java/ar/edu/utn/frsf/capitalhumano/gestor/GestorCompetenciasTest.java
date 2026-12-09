@@ -35,7 +35,7 @@ class GestorCompetenciasTest {
 
     @Test
     void altaValidaGuardaLaCompetenciaConTipoPorDefecto() {
-        when(competenciaDAO.existeCodigoONombre("C01", "Liderazgo")).thenReturn(false);
+        when(competenciaDAO.existeCodigoONombre("C01", "LIDERAZGO")).thenReturn(false);
 
         List<String> errores = gestor.altaCompetencia(
                 new CompetenciaDetalleDTO(" C01 ", " Liderazgo ", "Guía equipos"));
@@ -44,7 +44,7 @@ class GestorCompetenciasTest {
         ArgumentCaptor<Competencia> captor = ArgumentCaptor.forClass(Competencia.class);
         verify(competenciaDAO).guardar(captor.capture());
         assertEquals("C01", captor.getValue().getCodigo());
-        assertEquals("Liderazgo", captor.getValue().getNombre());
+        assertEquals("LIDERAZGO", captor.getValue().getNombre());
         assertEquals(TipoCompetencia.TECNICA, captor.getValue().getTipo());
     }
 
@@ -71,7 +71,7 @@ class GestorCompetenciasTest {
 
     @Test
     void codigoONombreExistenteEsError() {
-        when(competenciaDAO.existeCodigoONombre("C01", "Liderazgo")).thenReturn(true);
+        when(competenciaDAO.existeCodigoONombre("C01", "LIDERAZGO")).thenReturn(true);
 
         List<String> errores = gestor.altaCompetencia(new CompetenciaDetalleDTO("C01", "Liderazgo", "D"));
 

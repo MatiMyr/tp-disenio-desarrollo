@@ -14,6 +14,7 @@ import ar.edu.utn.frsf.capitalhumano.dominio.FabricaFactor;
 import ar.edu.utn.frsf.capitalhumano.dominio.Factor;
 import ar.edu.utn.frsf.capitalhumano.dto.FactorDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.FactorDetalleDTO;
+import ar.edu.utn.frsf.capitalhumano.util.Textos;
 
 /** CU017: dar de alta un factor. */
 @Service
@@ -100,11 +101,11 @@ public class GestorFactores {
         }
 
         // 2.B: el codigo y/o el nombre ya existen
-        if (hayTexto(datos.codigo()) && factorDAO.existeCodigo(datos.codigo().trim())) {
-            errores.add("Ya existe un factor con el código " + datos.codigo().trim());
+        if (hayTexto(datos.codigo()) && factorDAO.existeCodigo(Textos.enMayusculas(datos.codigo()))) {
+            errores.add("Ya existe un factor con el código " + Textos.enMayusculas(datos.codigo()));
         }
-        if (hayTexto(datos.nombre()) && factorDAO.existeNombre(datos.nombre().trim())) {
-            errores.add("Ya existe un factor con el nombre " + datos.nombre().trim());
+        if (hayTexto(datos.nombre()) && factorDAO.existeNombre(Textos.enMayusculas(datos.nombre()))) {
+            errores.add("Ya existe un factor con el nombre " + Textos.enMayusculas(datos.nombre()));
         }
         // 2.C: el orden ya esta usado en la competencia
         if (competencia != null && datos.nroOrden() != null

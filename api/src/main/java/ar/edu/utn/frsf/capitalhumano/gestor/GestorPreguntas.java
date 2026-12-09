@@ -23,6 +23,7 @@ import ar.edu.utn.frsf.capitalhumano.dto.FiltroPreguntaDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PonderacionOpcionDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PreguntaDetalleDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PreguntaDTO;
+import ar.edu.utn.frsf.capitalhumano.util.Textos;
 
 /** CU020 (gestionar preguntas), CU021 (alta), CU022 (modificar) y CU023 (baja de pregunta). */
 @Service
@@ -98,7 +99,7 @@ public class GestorPreguntas {
 
         if (factor != null && esTextoCargado(datos.nombrePregunta()) && esTextoCargado(datos.enunciado())
                 && existePregunta(datos.codigoCompetencia(), datos.codigoFactor(),
-                        datos.nombrePregunta().trim(), datos.enunciado().trim())) {
+                        Textos.enMayusculas(datos.nombrePregunta()), Textos.enMayusculas(datos.enunciado()))) {
             errores.add("Ya existe una pregunta definida para esta competencia y factor");
         }
 
@@ -106,10 +107,10 @@ public class GestorPreguntas {
             return errores;
         }
 
-        Pregunta pregunta = new Pregunta(datos.nombrePregunta().trim(), datos.enunciado().trim(),
+        Pregunta pregunta = new Pregunta(Textos.enMayusculas(datos.nombrePregunta()), Textos.enMayusculas(datos.enunciado()),
                 textoOpcional(datos.descripcion()), factor);
         for (PonderacionOpcionDTO opcion : datos.opciones()) {
-            pregunta.agregarOpcion(opcion.orden(), opcion.descripcion().trim(), opcion.ponderacion());
+            pregunta.agregarOpcion(opcion.orden(), Textos.enMayusculas(opcion.descripcion()), opcion.ponderacion());
         }
         preguntaDAO.guardar(pregunta);
         return errores;
@@ -165,7 +166,7 @@ public class GestorPreguntas {
 
         if (esTextoCargado(datos.nombrePregunta()) && esTextoCargado(datos.enunciado())
                 && preguntaDAO.existeOtraPregunta(factor.getCompetencia().getCodigo(), factor.getCodigo(),
-                        datos.nombrePregunta().trim(), datos.enunciado().trim(), codigo)) {
+                        Textos.enMayusculas(datos.nombrePregunta()), Textos.enMayusculas(datos.enunciado()), codigo)) {
             errores.add("Ya existe una pregunta definida para esta competencia y factor");
         }
 
@@ -173,8 +174,8 @@ public class GestorPreguntas {
             return errores;
         }
 
-        pregunta.setNombre(datos.nombrePregunta().trim());
-        pregunta.setEnunciado(datos.enunciado().trim());
+        pregunta.setNombre(Textos.enMayusculas(datos.nombrePregunta()));
+        pregunta.setEnunciado(Textos.enMayusculas(datos.enunciado()));
         pregunta.setDescripcion(textoOpcional(datos.descripcion()));
         pregunta.setOpciones(new ArrayList<>());
         for (PonderacionOpcionDTO opcion : opciones) {
@@ -364,7 +365,7 @@ public class GestorPreguntas {
     }
 
     private String textoOpcional(String valor) {
-        return esTextoCargado(valor) ? valor.trim() : null;
+        return esTextoCargado(valor) ? Textos.enMayusculas(valor) : null;
     }
 
     private String formatear(double valor) {
