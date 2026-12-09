@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -84,11 +83,10 @@ public class PreguntaController {
         }
     }
 
-    /** CU023: baja logica; el consultor del header X-Usuario queda en la auditoria. */
+    /** CU023: baja logica; el consultor de la sesion queda en la auditoria. */
     @DeleteMapping("/{codigo}")
-    public void bajaPregunta(@PathVariable String codigo,
-            @RequestHeader(value = "X-Usuario", required = false) String nombreUsuario) {
-        Consultor consultor = usuarioActual.resolver(nombreUsuario);
+    public void bajaPregunta(@PathVariable String codigo) {
+        Consultor consultor = usuarioActual.actual();
         gestorPreguntas.bajaPregunta(codigo, consultor);
     }
 }

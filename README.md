@@ -86,7 +86,9 @@ Base: `http://localhost:8080/api`. Los errores vuelven como `{"errores": ["...",
 Convención de errores: los gestores de alta (`altaPuesto`, `altaCompetencia`, `altaFactor`, `altaPregunta`, etc.) devuelven la lista de
 errores de validación, y el controller la traduce a HTTP 400. Si la lista vuelve vacía, el alta se guardó (HTTP 201).
 Los nombres de gestores, métodos y DTOs siguen los diagramas de clases de `docs/diagramas`.
-Los casos de uso del consultor mandan el header `X-Usuario` con el nombre de usuario.
+Sesión: `POST /auth/consultor` y `POST /auth/candidato` devuelven un `token`; el resto de los endpoints exige el header
+`Authorization: Bearer <token>` (sin token responde 401). El token del consultor sirve para todo menos `/cuestionarios/**`;
+el del candidato sirve solo para su propio cuestionario (si pide otro responde 403). `POST /auth/cerrar` invalida el token.
 
 | CU | Endpoint | Pantalla |
 |---|---|---|
@@ -110,16 +112,18 @@ CU033 (generar pregunta con IA) es opcional y no se implementó.
 ### Ejemplos con curl
 
 ```bash
-# CU001: autenticar consultor
+# CU001: autenticar consultor (devuelve {"nombreUsuario": "...", "token": "..."})
 curl -X POST localhost:8080/api/auth/consultor -H 'Content-Type: application/json' \
   -d '{"usuario":"consultor","contrasena":"1234"}'
+TOKEN=<el token de la respuesta>
+# a partir de acá, cada pedido lleva el header: -H "Authorization: Bearer $TOKEN"
 
 # CU013: alta de competencia
-curl -X POST localhost:8080/api/competencias -H 'Content-Type: application/json' \
+curl -H "Authorization: Bearer $TOKEN" -X POST localhost:8080/api/competencias -H 'Content-Type: application/json' \
   -d '{"codigo":"C10","nombre":"Adaptabilidad","descripcion":"Se adapta al cambio"}'
 
 # CU009: alta de puesto con sus competencias y ponderación deseada (0 a 10)
-curl -X POST localhost:8080/api/puestos -H 'Content-Type: application/json' \
+curl -H "Authorization: Bearer $TOKEN" -X POST localhost:8080/api/puestos -H 'Content-Type: application/json' \
   -d '{"codigo":"PU10","nombre":"Analista QA","descripcion":"Pruebas de software","empresa":"ACME",
        "competencias":[{"codigoCompetencia":"C10","nombreCompetencia":"Adaptabilidad","ponderacionMinima":3.5}]}'
 
