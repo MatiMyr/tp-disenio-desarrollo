@@ -67,6 +67,11 @@ export function cerrarSesion() {
       keepalive: true,
     }).catch(() => undefined);
   }
+  olvidarSesion();
+}
+
+/** Borra la sesion del navegador sin avisar al servidor (por ejemplo, si el token ya vencio). */
+export function olvidarSesion() {
   escribir(CLAVE_TOKEN, null);
   escribir(CLAVE_CONSULTOR, null);
   escribir(CLAVE_CUESTIONARIO, null);

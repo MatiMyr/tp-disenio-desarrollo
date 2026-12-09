@@ -1,4 +1,4 @@
-import { tokenActual } from './sesion';
+import { cuestionarioActual, olvidarSesion, tokenActual } from './sesion';
 
 /**
  * Error que devuelve la API. El backend siempre responde los errores con la
@@ -13,6 +13,21 @@ export class ErrorApi extends Error {
     this.errores = errores;
     this.estado = estado;
   }
+}
+
+/**
+ * Si el backend responde 401 (no hay token, vencio o el servidor se reinicio),
+ * se borra la sesion del navegador y se vuelve a la pantalla de ingreso, que
+ * avisa que hay que ingresar de nuevo. Los pedidos de /auth no cuentan: ahi el
+ * error lo muestra la propia pantalla de ingreso.
+ */
+function controlarSesionVencida(ruta: string, estado: number) {
+  if (estado !== 401 || ruta.startsWith('/auth/') || typeof window === 'undefined') {
+    return;
+  }
+  const eraCandidato = cuestionarioActual() !== null;
+  olvidarSesion();
+  window.location.assign(eraCandidato ? '/?sesion=vencida&rol=candidato' : '/?sesion=vencida');
 }
 
 function encabezados(conCuerpo: boolean): HeadersInit {
@@ -49,6 +64,7 @@ async function pedir<T>(ruta: string, metodo: string, cuerpo?: unknown): Promise
     } catch {
       // la respuesta no trae el cuerpo esperado: queda el mensaje genérico
     }
+    controlarSesionVencida(ruta, respuesta.status);
     throw new ErrorApi(errores, respuesta.status);
   }
 
@@ -97,6 +113,7 @@ export const api = {
           return;
         }
         const errores = (cuerpo as { errores?: unknown } | undefined)?.errores;
+        controlarSesionVencida(ruta, peticion.status);
         rechazar(
           new ErrorApi(
             Array.isArray(errores) && errores.length > 0
@@ -126,6 +143,7 @@ export const api = {
       } catch {
         // sin cuerpo de error
       }
+      controlarSesionVencida(ruta, respuesta.status);
       throw new ErrorApi(errores, respuesta.status);
     }
     const disposicion = respuesta.headers.get('Content-Disposition') ?? '';

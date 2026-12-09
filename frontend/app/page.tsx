@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Boton from '@/components/Boton';
@@ -29,6 +29,19 @@ export default function PantallaIngreso() {
   const [clave, setClave] = useState('');
   const [errores, setErrores] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
+
+  // Si se llega acá porque el servidor rechazó el token (401), se avisa y se
+  // deja elegido el tipo de acceso que se estaba usando.
+  useEffect(() => {
+    const parametros = new URLSearchParams(window.location.search);
+    if (parametros.get('sesion') === 'vencida') {
+      if (parametros.get('rol') === 'candidato') {
+        setRol('candidato');
+      }
+      setErrores(['La sesión venció o ya no es válida. Vuelva a ingresar.']);
+      window.history.replaceState(null, '', '/');
+    }
+  }, []);
 
   function cambiarRol(nuevo: Rol) {
     setRol(nuevo);
