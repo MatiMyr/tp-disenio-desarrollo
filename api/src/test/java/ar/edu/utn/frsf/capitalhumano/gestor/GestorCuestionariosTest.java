@@ -17,6 +17,7 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -28,6 +29,9 @@ import ar.edu.utn.frsf.capitalhumano.dao.IConfiguracionDAO;
 import ar.edu.utn.frsf.capitalhumano.dominio.BloquePreguntas;
 import ar.edu.utn.frsf.capitalhumano.dominio.Candidato;
 import ar.edu.utn.frsf.capitalhumano.dominio.Cuestionario;
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.CalculoPromedioFijo;
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.CalculoPromedioPreguntas;
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.EstrategiaCalculoPuntaje;
 import ar.edu.utn.frsf.capitalhumano.dominio.OpcionEvaluacion;
 import ar.edu.utn.frsf.capitalhumano.dominio.PreguntaCuestionario;
 import ar.edu.utn.frsf.capitalhumano.dominio.PreguntaEvaluacion;
@@ -314,6 +318,47 @@ class GestorCuestionariosTest {
     }
 
     // ---------- validarBloqueCompleto / tiempo ----------
+
+    private void prepararRespuestaDelBloque1() {
+        BloquePreguntas bloque = bloqueConUnaPregunta(1);
+        when(cuestionarioDAO.buscarPorId(ID)).thenReturn(cuestionario);
+        when(cuestionario.estaActivo()).thenReturn(true);
+        when(cuestionario.buscarBloque(1)).thenReturn(bloque);
+        when(cuestionario.obtenerEstado()).thenReturn("EN_PROCESO");
+        when(cuestionario.getBloques()).thenReturn(List.of(bloque));
+        when(cuestionario.primerBloqueSinResponder()).thenReturn(bloque, (BloquePreguntas) null);
+    }
+
+    @Test
+    void responderBloqueUsaLaEstrategiaConfigurada() {
+        prepararRespuestaDelBloque1();
+        when(configuracionDAO.obtenerEstrategiaCalculo()).thenReturn("PROMEDIO_PREGUNTAS");
+
+        gestor.responderBloque(new BloqueRespondidoDTO(ID, 1, List.of(new RespuestaSeleccionadaDTO(11, 5))));
+
+        ArgumentCaptor<EstrategiaCalculoPuntaje> captor = ArgumentCaptor.forClass(EstrategiaCalculoPuntaje.class);
+        verify(cuestionario).setEstrategiaCalculo(captor.capture());
+        assertTrue(captor.getValue() instanceof CalculoPromedioPreguntas);
+    }
+
+    @Test
+    void sinEstrategiaConfiguradaSeUsaLaDePorDefecto() {
+        prepararRespuestaDelBloque1();
+        when(configuracionDAO.obtenerEstrategiaCalculo()).thenReturn(null);
+
+        gestor.responderBloque(new BloqueRespondidoDTO(ID, 1, List.of(new RespuestaSeleccionadaDTO(11, 5))));
+
+        ArgumentCaptor<EstrategiaCalculoPuntaje> captor = ArgumentCaptor.forClass(EstrategiaCalculoPuntaje.class);
+        verify(cuestionario).setEstrategiaCalculo(captor.capture());
+        assertTrue(captor.getValue() instanceof CalculoPromedioFijo);
+    }
+
+    @Test
+    void estrategiaConfiguradaInexistenteLanzaIllegalState() {
+        when(configuracionDAO.obtenerEstrategiaCalculo()).thenReturn("NO_EXISTE");
+
+        assertThrows(IllegalStateException.class, () -> gestor.elegirEstrategiaCalculo());
+    }
 
     @Test
     void validarBloqueCompletoDevuelveTrueSoloSiRespondioTodo() {

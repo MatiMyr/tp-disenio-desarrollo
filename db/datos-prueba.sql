@@ -21,6 +21,8 @@ INSERT INTO parametro (clave, valor) VALUES
  ('tiempo_maximo_minutos', '60'),
  ('plazo_activo_dias', '7'),
  ('max_accesos', '3'),
+ -- Estrategia de cálculo de puntajes (patrón Strategy): PROMEDIO_FIJO o PROMEDIO_PREGUNTAS
+ ('estrategia_calculo', 'PROMEDIO_FIJO'),
  -- Candidatos por página en la búsqueda de CU025. Valores admitidos: 10, 20 o 50
  ('candidatos_por_pagina', '10');
 

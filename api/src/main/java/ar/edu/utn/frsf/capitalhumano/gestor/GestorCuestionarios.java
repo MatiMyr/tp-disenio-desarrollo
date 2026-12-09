@@ -19,6 +19,8 @@ import ar.edu.utn.frsf.capitalhumano.dominio.BloquePreguntas;
 import ar.edu.utn.frsf.capitalhumano.dominio.Cuestionario;
 import ar.edu.utn.frsf.capitalhumano.dominio.EstadoCuestionario;
 import ar.edu.utn.frsf.capitalhumano.dominio.PreguntaCuestionario;
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.EstrategiaCalculoPuntaje;
+import ar.edu.utn.frsf.capitalhumano.dominio.calculo.FabricaEstrategiaCalculo;
 import ar.edu.utn.frsf.capitalhumano.dto.BloqueRespondidoDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.CandidatoCuestionarioDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.CuestionarioWizardDTO;
@@ -122,6 +124,8 @@ public class GestorCuestionarios {
             throw new ErroresValidacionException(errores);
         }
 
+        // Strategy: la fórmula de cálculo sale de la configuración, no queda fija en el cuestionario
+        cuestionario.setEstrategiaCalculo(elegirEstrategiaCalculo());
         cuestionario.responderBloque(bloqueRespondido.nroBloque(), aMapa(bloqueRespondido.respuestas()));
         if (EstadoCuestionario.COMPLETO.name().equals(cuestionario.obtenerEstado())) {
             calcularResultados(cuestionario);
@@ -155,6 +159,20 @@ public class GestorCuestionarios {
     }
 
     // ---------- Apoyo ----------
+
+    /**
+     * Elige la estrategia de cálculo con la fábrica a partir del parámetro
+     * {@code estrategia_calculo}; si no está configurado se usa la de por defecto.
+     */
+    EstrategiaCalculoPuntaje elegirEstrategiaCalculo() {
+        String nombre = configuracionDAO.obtenerEstrategiaCalculo();
+        try {
+            return FabricaEstrategiaCalculo.crear(nombre);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("El parámetro estrategia_calculo no es válido: " + nombre, e);
+        }
+    }
+
 
     private Cuestionario buscar(int idCuestionario) {
         Cuestionario cuestionario = cuestionarioDAO.buscarPorId(idCuestionario);

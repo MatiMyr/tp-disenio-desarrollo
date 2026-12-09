@@ -8,4 +8,7 @@ public interface IConfiguracionDAO {
     Object obtenerParametro(String clave);
 
     int obtenerCantidadPreguntasPorBloque();
+
+    /** Nombre de la estrategia de cálculo de puntajes (patrón Strategy); {@code null} si no está configurada. */
+    String obtenerEstrategiaCalculo();
 }
