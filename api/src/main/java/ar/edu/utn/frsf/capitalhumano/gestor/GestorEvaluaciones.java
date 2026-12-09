@@ -8,6 +8,7 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -46,11 +47,16 @@ public class GestorEvaluaciones {
 
     /** Las claves de ingreso son de 8 caracteres, con letras y dígitos. */
     private static final int LARGO_CLAVE = 8;
-    private static final String CARACTERES_CLAVE =
-            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    private static final String LETRAS_CLAVE = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
+    private static final String DIGITOS_CLAVE = "23456789";
+    private static final String CARACTERES_CLAVE = LETRAS_CLAVE + DIGITOS_CLAVE;
     private static final SecureRandom AZAR = new SecureRandom();
-    /** Forma válida de una clave de ingreso: 8 letras o dígitos. */
-    private static final Pattern FORMATO_CLAVE = Pattern.compile("[A-Za-z0-9]{" + LARGO_CLAVE + "}");
+    /**
+     * Forma válida de una clave de ingreso (CU025): 8 letras o dígitos, con al
+     * menos una letra y al menos un dígito.
+     */
+    private static final Pattern FORMATO_CLAVE = Pattern.compile(
+            "(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{" + LARGO_CLAVE + "}");
 
     private static final String CLAVE_TIEMPO_MAXIMO = "tiempo_maximo_minutos";
     private static final String CLAVE_PLAZO_ACTIVO = "plazo_activo_dias";
@@ -119,12 +125,26 @@ public class GestorEvaluaciones {
                 .toList();
     }
 
+    /**
+     * Clave de 8 caracteres con letras y dígitos (CU025, requerimientos
+     * especiales): se asegura una letra y un dígito, se completa con caracteres
+     * al azar y se mezcla el orden para que no queden en posiciones fijas.
+     */
     public String generarClaveAleatoria() {
-        StringBuilder clave = new StringBuilder(LARGO_CLAVE);
-        for (int i = 0; i < LARGO_CLAVE; i++) {
-            clave.append(CARACTERES_CLAVE.charAt(AZAR.nextInt(CARACTERES_CLAVE.length())));
+        List<Character> caracteres = new ArrayList<>(LARGO_CLAVE);
+        caracteres.add(alAzar(LETRAS_CLAVE));
+        caracteres.add(alAzar(DIGITOS_CLAVE));
+        while (caracteres.size() < LARGO_CLAVE) {
+            caracteres.add(alAzar(CARACTERES_CLAVE));
         }
+        Collections.shuffle(caracteres, AZAR);
+        StringBuilder clave = new StringBuilder(LARGO_CLAVE);
+        caracteres.forEach(clave::append);
         return clave.toString();
+    }
+
+    private char alAzar(String alfabeto) {
+        return alfabeto.charAt(AZAR.nextInt(alfabeto.length()));
     }
 
     // ---------- Paso 13: generar la evaluación ----------
@@ -196,7 +216,7 @@ public class GestorEvaluaciones {
         }
         if (!sinClaveValida.isEmpty()) {
             errores.add("La clave de ingreso debe tener " + LARGO_CLAVE
-                    + " letras o dígitos. Revise: " + String.join("; ", sinClaveValida));
+                    + " caracteres, con letras y dígitos. Revise: " + String.join("; ", sinClaveValida));
         }
         if (claveRepetida) {
             errores.add("No puede repetirse la clave de ingreso entre candidatos");

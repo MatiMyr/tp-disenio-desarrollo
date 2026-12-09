@@ -176,7 +176,26 @@ class GestorEvaluacionesTest {
         List<String> errores = gestor.validarClaves(List.of(clave(1, null), clave(2, "abc"), clave(3, "abcd efg")));
 
         assertEquals(1, errores.size());
-        assertTrue(errores.get(0).contains("8 letras o dígitos"));
+        assertTrue(errores.get(0).contains("con letras y dígitos"));
+    }
+
+    @Test
+    void validarClavesRechazaClaveSoloConLetrasOSoloConDigitos() {
+        List<String> errores = gestor.validarClaves(List.of(clave(1, "jctQidDH"), clave(2, "12345678")));
+
+        assertEquals(1, errores.size());
+        assertTrue(errores.get(0).contains("con letras y dígitos"));
+    }
+
+    @Test
+    void laClaveGeneradaSiempreTieneLetrasYDigitos() {
+        for (int i = 0; i < 500; i++) {
+            String clave = gestor.generarClaveAleatoria();
+            assertEquals(8, clave.length());
+            assertTrue(clave.chars().anyMatch(Character::isLetter), "sin letras: " + clave);
+            assertTrue(clave.chars().anyMatch(Character::isDigit), "sin dígitos: " + clave);
+            assertTrue(clave.chars().allMatch(Character::isLetterOrDigit), "con símbolos: " + clave);
+        }
     }
 
     @Test
