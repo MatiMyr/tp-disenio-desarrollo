@@ -8,11 +8,15 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.edu.utn.frsf.capitalhumano.config.ErroresValidacionException;
 import ar.edu.utn.frsf.capitalhumano.config.NoEncontradoException;
 import ar.edu.utn.frsf.capitalhumano.config.ReglaNegocioException;
 import ar.edu.utn.frsf.capitalhumano.dao.CandidatoDAO;
@@ -45,6 +49,8 @@ public class GestorEvaluaciones {
     private static final String CARACTERES_CLAVE =
             "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     private static final SecureRandom AZAR = new SecureRandom();
+    /** Forma válida de una clave de ingreso: 8 letras o dígitos. */
+    private static final Pattern FORMATO_CLAVE = Pattern.compile("[A-Za-z0-9]{" + LARGO_CLAVE + "}");
 
     private static final String CLAVE_TIEMPO_MAXIMO = "tiempo_maximo_minutos";
     private static final String CLAVE_PLAZO_ACTIVO = "plazo_activo_dias";
@@ -135,6 +141,12 @@ public class GestorEvaluaciones {
         }
         Puesto puesto = buscarPuesto(codigoPuesto);
 
+        // la clave la genera el servidor (paso 11) pero vuelve del navegador: se valida acá
+        List<String> erroresClaves = validarClaves(claves);
+        if (!erroresClaves.isEmpty()) {
+            throw new ErroresValidacionException(erroresClaves);
+        }
+
         List<String> yaEvaluados = claves.stream()
                 .filter(c -> tieneCuestionarioActivo(c.nroCandidato()))
                 .map(c -> c.apellido() + ", " + c.nombre())
@@ -158,6 +170,41 @@ public class GestorEvaluaciones {
         evaluacionDAO.guardar(evaluacion);
 
         generarCuestionarios(claves, evaluacion);
+    }
+
+    /**
+     * Valida las claves que llegan del cliente: que cada candidato tenga una clave
+     * con el formato válido (8 letras o dígitos), que no se repita el candidato y
+     * que no se repita ninguna clave. Devuelve TODOS los errores juntos.
+     */
+    public List<String> validarClaves(List<CandidatoClaveDTO> claves) {
+        List<String> errores = new ArrayList<>();
+        Set<String> usadas = new HashSet<>();
+        Set<Integer> candidatos = new HashSet<>();
+        boolean candidatoRepetido = false;
+        boolean claveRepetida = false;
+        List<String> sinClaveValida = new ArrayList<>();
+        for (CandidatoClaveDTO c : claves) {
+            if (!candidatos.add(c.nroCandidato())) {
+                candidatoRepetido = true;
+            }
+            if (c.clave() == null || !FORMATO_CLAVE.matcher(c.clave()).matches()) {
+                sinClaveValida.add(c.apellido() + ", " + c.nombre());
+            } else if (!usadas.add(c.clave())) {
+                claveRepetida = true;
+            }
+        }
+        if (!sinClaveValida.isEmpty()) {
+            errores.add("La clave de ingreso debe tener " + LARGO_CLAVE
+                    + " letras o dígitos. Revise: " + String.join("; ", sinClaveValida));
+        }
+        if (claveRepetida) {
+            errores.add("No puede repetirse la clave de ingreso entre candidatos");
+        }
+        if (candidatoRepetido) {
+            errores.add("No puede repetirse un candidato en la evaluación");
+        }
+        return errores;
     }
 
     /** Las preguntas activas de los factores evaluables de cada competencia requerida. */
