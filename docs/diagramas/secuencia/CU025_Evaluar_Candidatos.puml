@@ -1,0 +1,145 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+title CU025 - Evaluar candidatos
+
+actor Consultor
+boundary ":UIEvaluarCandidatos" as UI
+control ":GestorConfiguracion" as GCf
+control ":GestorCandidatos" as GC
+control ":GestorPuestos" as GP
+control ":GestorEvaluaciones" as GE
+participant ":CandidatoDAO" as CDAO
+participant ":CuestionarioDAO" as QDAO
+participant ":PuestoDAO" as PDAO
+participant ":FactorDAO" as FDAO
+participant ":EvaluacionDAO" as EDAO
+participant ":IConfiguracionDAO" as CfgDAO
+entity "f:Factor" as F
+participant ":IExportadorExcel" as XLS
+
+note over UI : Todos los pedidos llevan el token de la sesión (CU001).\nEl consultor que registra la evaluación sale de esa sesión.
+
+Consultor -> UI : Solicita Evaluar Candidatos
+UI -> GCf : obtenerConfiguracion()
+GCf -> CfgDAO : obtenerParametro("candidatos_por_pagina")
+CfgDAO --> GCf : valor
+GCf --> UI : ConfiguracionDTO(candidatosPorPagina)
+UI --> Consultor : Pantalla de búsqueda (Apellido, Nombre, Nro candidato)
+Consultor -> UI : Ingresa filtros
+UI -> GC : buscarCandidatos(apellido, nombre, nroCandidato)
+activate GC
+GC -> CDAO : buscarPorCriterios(apellido, nombre, nroCandidato)
+CDAO --> GC : candidatos
+GC --> UI : List<CandidatoGestionDTO>
+deactivate GC
+UI --> Consultor : Grilla paginada de candidatos
+Consultor -> UI : Selecciona candidatos y presiona Agregar
+alt no seleccionó candidatos
+  UI --> Consultor : "Debe seleccionar uno o más candidatos"
+else seleccionó candidatos
+  UI --> Consultor : Agrega a la grilla "Candidatos a evaluar"
+end
+Consultor -> UI : Presiona Siguiente
+loop por cada candidato a evaluar
+  UI -> GE : tieneCuestionarioActivo(nroCandidato)
+  activate GE
+  GE -> CDAO : buscarPorNroCandidato(nroCandidato)
+  CDAO --> GE : candidato
+  GE -> QDAO : buscarActivoOEnProceso(candidato)
+  QDAO --> GE : cuestionario
+  GE --> UI : boolean
+  deactivate GE
+end
+alt algún candidato tiene cuestionario activo o en proceso (6.A)
+  UI --> Consultor : "Los candidatos X no pueden ser evaluados nuevamente"
+else ninguno tiene
+  UI -> GP : buscarPuestos(codigo, nombre, empresa)
+  activate GP
+  GP -> PDAO : buscarPorFiltros(codigo, nombre, empresa)
+  PDAO --> GP : puestos
+  GP --> UI : List<PuestoDTO>
+  deactivate GP
+  Consultor -> UI : Selecciona función o puesto
+  UI -> GE : validarCompetenciasEvaluables(codigoPuesto)
+  activate GE
+  GE -> PDAO : buscarPorCodigo(codigoPuesto)
+  PDAO --> GE : puesto
+  loop por cada competencia requerida
+    GE -> FDAO : buscarPorCompetencia(codigoCompetencia)
+    FDAO --> GE : factores
+    loop por cada factor
+      GE -> F : tieneMinimoPreguntas()
+      F --> GE : boolean
+    end
+  end
+  note right of GE : evaluable = al menos un factor con 2 o más\npreguntas activas
+  GE --> UI : List<CompetenciaEvaluableDTO>
+  deactivate GE
+  alt alguna competencia no es evaluable (9.A)
+    UI --> Consultor : Muestra las competencias que no pueden evaluarse
+  else todas son evaluables
+    UI --> Consultor : Competencias y ponderaciones mínimas
+    Consultor -> UI : Presiona Siguiente
+    UI -> GE : generarClaves(candidatos)
+    activate GE
+    loop por cada candidato
+      GE -> GE : generarClaveAleatoria()
+    end
+    note right of GE : 8 caracteres con al menos una letra\ny un dígito, en orden aleatorio
+    GE --> UI : List<CandidatoClaveDTO>
+    deactivate GE
+    UI --> Consultor : Candidatos con su clave de ingreso
+    alt presiona Cancelar
+      UI --> Consultor : Regresa a la pantalla principal
+    else presiona Finalizar
+      UI -> GE : evaluarCandidatos(claves, codigoPuesto, consultor)
+      activate GE
+      GE -> PDAO : buscarPorCodigo(codigoPuesto)
+      PDAO --> GE : puesto
+      GE -> GE : validarClaves(claves)
+      opt claves inválidas o repetidas, o candidato repetido
+        GE --> UI : ErroresValidacionException (todos los errores juntos)
+      end
+      GE -> GE : tieneCuestionarioActivo(nroCandidato) por candidato
+      GE -> GE : validarCompetenciasEvaluables(codigoPuesto)
+      create entity "e:Evaluacion" as E
+      GE -> E : <<create>>(puesto, consultor)
+      loop por cada factor evaluable de las competencias del puesto
+        GE -> F : obtenerPreguntasActivas()
+        F --> GE : preguntas
+      end
+      GE -> E : definirModelo(preguntas)
+      note right of E : copia cada pregunta con sus opciones:\ntodos los cuestionarios usan esta copia
+      GE -> EDAO : guardar(e)
+      GE -> GE : generarCuestionarios(claves, e)
+      GE -> CfgDAO : obtenerParametro(tiempo_maximo_minutos, plazo_activo_dias, max_accesos)
+      loop por cada candidato
+        GE -> CDAO : buscarPorNroCandidato(nroCandidato)
+        CDAO --> GE : candidato
+        create entity "c:Cuestionario" as C
+        GE -> C : <<create>>(candidato, clave, EstadoActivo.getInstancia())
+        GE -> C : setTiempoMaximo / setPlazoActivo / setMaxAccesos
+        GE -> E : agregarCuestionario(c)
+        GE -> QDAO : guardar(c)
+      end
+      note right of GE : evaluarCandidatos es una sola transacción:\nsi algo falla, no se guarda nada
+      GE --> UI : ok
+      deactivate GE
+      UI --> Consultor : "¿Desea exportar los candidatos y sus claves a Excel?"
+      opt desea exportar
+        UI -> GE : exportarClavesExcel(claves, carpeta, nombrePuesto)
+        activate GE
+        GE -> XLS : exportar(datos, ruta)
+        GE --> UI : ArchivoDTO (aaaa-mm-dd-hh-mm-NombreFuncion.xls)
+        deactivate GE
+        UI --> Consultor : Descarga el archivo
+      end
+      UI --> Consultor : Regresa a la pantalla principal
+    end
+  end
+end
+@enduml

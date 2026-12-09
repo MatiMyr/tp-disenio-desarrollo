@@ -1,0 +1,113 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+title CU026 - Completar cuestionario
+
+actor Candidato
+boundary ":UICompletarCuestionario" as UI
+control ":GestorCuestionarios" as GQ
+participant ":CuestionarioDAO" as QDAO
+participant ":IConfiguracionDAO" as CfgDAO
+entity "c:Cuestionario" as C
+participant "estado:IEstadoCuestionario" as S
+entity "e:Evaluacion" as E
+participant "FabricaEstrategiaCalculo" as FAB
+
+note over UI : El candidato ya se autenticó (CU001): cada pedido lleva su token y\nsolo puede acceder a su propio cuestionario (si no, 403).
+
+Candidato -> UI : Ingresa al cuestionario
+UI -> GQ : recuperarCuestionario(idCuestionario)
+activate GQ
+GQ -> QDAO : buscarPorId(idCuestionario)
+QDAO --> GQ : c
+GQ -> C : verificarVencimiento()
+C -> S : verificarVencimiento(c)
+alt En proceso y superó el tiempo máximo (1.A)
+  S -> C : setEstado(EstadoIncompleto.getInstancia())
+else Activo y superó el plazo del estado activo (1.B)
+  S -> C : setEstado(EstadoSinContestar.getInstancia())
+end
+GQ -> C : obtenerEstado()
+C --> GQ : estado
+opt estado = Incompleto o Sin contestar
+  GQ -> QDAO : actualizar(c)
+end
+GQ -> CfgDAO : obtenerInstrucciones()
+GQ --> UI : CandidatoCuestionarioDTO(nombre, estado, tiempoRestante, instrucciones)
+deactivate GQ
+break estado = Incompleto o Sin contestar (1.A, 1.B)
+  UI --> Candidato : "El cuestionario venció"
+end
+opt estado = Activo (si es En proceso se saltea, 1.C)
+  UI --> Candidato : Muestra las instrucciones
+  Candidato -> UI : Presiona Comenzar
+end
+UI -> GQ : comenzar(idCuestionario)
+activate GQ
+GQ -> QDAO : buscarPorId(idCuestionario)
+GQ -> CfgDAO : obtenerCantidadPreguntasPorBloque()
+CfgDAO --> GQ : tamBloque
+GQ -> C : ingresar(tamBloque)
+C -> S : ingresar(c, tamBloque)
+alt estado = Activo (primera vez)
+  S -> E : obtenerModelo()
+  E --> S : preguntas
+  S -> C : armarBloques(modelo, tamBloque)
+  note right of C : elige 2 preguntas al azar por factor,\nlas mezcla y arma los bloques
+  S -> C : registrarAcceso()
+  S -> C : setEstado(EstadoEnProceso.getInstancia())
+else estado = En proceso (1.C)
+  alt superó la cantidad máxima de accesos
+    S -> C : setEstado(EstadoIncompleto.getInstancia())
+  else
+    S -> C : registrarAcceso()
+  end
+end
+GQ -> QDAO : actualizar(c)
+GQ --> UI : CuestionarioWizardDTO (primer bloque sin responder)
+deactivate GQ
+break superó la cantidad máxima de accesos
+  UI --> Candidato : "Superó la cantidad máxima de accesos"
+end
+loop por cada bloque
+  Candidato -> UI : Responde y presiona Siguiente (o Finalizar)
+  UI -> GQ : responderBloque(bloqueRespondido)
+  activate GQ
+  GQ -> QDAO : buscarPorId(idCuestionario)
+  GQ -> C : buscarBloque(nroBloque)
+  opt el bloque ya fue respondido o no es el primero sin responder
+    GQ --> UI : "El bloque N ya fue respondido" / "Debe responder los bloques en orden"
+  end
+  opt faltan respuestas (6.A)
+    GQ --> UI : "Debe responder todas las preguntas del bloque" + las preguntas que faltan
+    UI --> Candidato : Mantiene el bloque con lo ya respondido
+  end
+  GQ -> CfgDAO : obtenerEstrategiaCalculo()
+  GQ -> FAB : crear(nombre)
+  FAB --> GQ : EstrategiaCalculoPuntaje (Strategy)
+  GQ -> C : setEstrategiaCalculo(estrategia)
+  GQ -> C : responderBloque(nroBloque, respuestas)
+  C -> S : responderBloque(c, nroBloque, respuestas)
+  opt es el último bloque
+    S -> C : calcularPuntaje()
+    note right of C : usa la estrategia elegida para el\ntotal de cada factor y competencia
+    S -> C : finalizar()
+    note right of C : setEstado(EstadoCompleto.getInstancia())
+  end
+  opt estado = Completo
+    GQ -> GQ : calcularResultados(c)
+  end
+  GQ -> QDAO : actualizar(c)
+  GQ --> UI : CuestionarioWizardDTO (siguiente bloque o estado Completo)
+  deactivate GQ
+end
+UI --> Candidato : "¡Cuestionario completado con éxito!"
+legend left
+  Los cambios de estado usan el patrón State + Singleton.
+  La estrategia de cálculo (Strategy) sale del parámetro estrategia_calculo
+  y la crea FabricaEstrategiaCalculo (Factory).
+endlegend
+@enduml
