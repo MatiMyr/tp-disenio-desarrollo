@@ -40,19 +40,19 @@ export default function PantallaIngreso() {
     setEnviando(true);
     try {
       if (rol === 'consultor') {
-        const datos = await api.post<{ nombreUsuario: string }>('/auth/consultor', {
+        const datos = await api.post<{ nombreUsuario: string; token: string }>('/auth/consultor', {
           usuario,
           contrasena,
         });
-        guardarConsultor(datos.nombreUsuario);
+        guardarConsultor(datos.nombreUsuario, datos.token);
         router.push('/inicio');
       } else {
-        const datos = await api.post<{ idCuestionario: number }>('/auth/candidato', {
+        const datos = await api.post<{ idCuestionario: number; token: string }>('/auth/candidato', {
           tipoDocumento,
           nroDocumento,
           clave,
         });
-        guardarCuestionario(datos.idCuestionario);
+        guardarCuestionario(datos.idCuestionario, datos.token);
         router.push('/cuestionario');
       }
     } catch (e) {
@@ -142,6 +142,7 @@ export default function PantallaIngreso() {
                     opciones={TIPOS_DOCUMENTO}
                   />
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Número de documento"
                     obligatorio
                     valor={nroDocumento}
@@ -152,6 +153,7 @@ export default function PantallaIngreso() {
                 </div>
                 <div className="form-row">
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Clave de ingreso"
                     obligatorio
                     ancho="full"
@@ -166,6 +168,7 @@ export default function PantallaIngreso() {
               <>
                 <div className="form-row">
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Usuario"
                     obligatorio
                     ancho="full"
@@ -176,6 +179,7 @@ export default function PantallaIngreso() {
                 </div>
                 <div className="form-row">
                   <CampoTexto
+                    sinMayusculas
                     etiqueta="Contraseña"
                     obligatorio
                     ancho="full"

@@ -16,8 +16,8 @@ class FabricaFactorTest {
         Factor f = FabricaFactor.crear(" f1 ", " Nombre ", " Desc ", 2, c);
 
         assertEquals("F1", f.getCodigo());
-        assertEquals("Nombre", f.getNombre());
-        assertEquals("Desc", f.getDescripcion());
+        assertEquals("NOMBRE", f.getNombre());
+        assertEquals("DESC", f.getDescripcion());
         assertEquals(2, f.getNroOrden());
         assertFalse(f.isEliminado());
         assertSame(c, f.getCompetencia());

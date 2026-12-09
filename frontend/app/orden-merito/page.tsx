@@ -14,7 +14,13 @@ import { useConsultor } from '@/components/SesionConsultor';
 import { api, mensajesDeError } from '@/lib/api';
 import { iniciales } from '@/lib/sesion';
 
-type PuestoDTO = { codigo: string; nombre: string; empresa: string };
+type PuestoDTO = {
+  codigo: string;
+  nombre: string;
+  empresa: string;
+  candidatos: number;
+  evaluacionesCompletas: number;
+};
 type EvaluacionDTO = { idEvaluacion: number; fechaCreacion: string };
 type OrdenMeritoDTO = {
   tipoDocumento: string;
@@ -184,6 +190,8 @@ export default function PantallaOrdenMerito() {
                   { titulo: 'Código', ancho: '130px' },
                   { titulo: 'Nombre del Puesto' },
                   { titulo: 'Empresa', ancho: '240px' },
+                  { titulo: 'Candidatos', ancho: '110px' },
+                  { titulo: 'Evaluaciones Completas', ancho: '190px' },
                 ]}
                 filas={puestos.length}
                 buscado={buscado}
@@ -199,6 +207,8 @@ export default function PantallaOrdenMerito() {
                     <td>{p.codigo}</td>
                     <td>{p.nombre}</td>
                     <td>{p.empresa}</td>
+                    <td style={{ textAlign: 'center' }}>{p.candidatos}</td>
+                    <td style={{ textAlign: 'center' }}>{p.evaluacionesCompletas}</td>
                   </tr>
                 ))}
               </Grilla>

@@ -3,6 +3,7 @@ package ar.edu.utn.frsf.capitalhumano.gestor;
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frsf.capitalhumano.config.ErroresValidacionException;
+import ar.edu.utn.frsf.capitalhumano.config.RegistroSesiones;
 import ar.edu.utn.frsf.capitalhumano.dao.CandidatoDAO;
 import ar.edu.utn.frsf.capitalhumano.dao.ConsultorDAO;
 import ar.edu.utn.frsf.capitalhumano.dao.CuestionarioDAO;
@@ -10,6 +11,8 @@ import ar.edu.utn.frsf.capitalhumano.dominio.Candidato;
 import ar.edu.utn.frsf.capitalhumano.dominio.Consultor;
 import ar.edu.utn.frsf.capitalhumano.dominio.Cuestionario;
 import ar.edu.utn.frsf.capitalhumano.dominio.TipoDocumento;
+import ar.edu.utn.frsf.capitalhumano.dto.ConsultorAutenticadoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.CuestionarioAsignadoDTO;
 import ar.edu.utn.frsf.capitalhumano.externo.ILDAP;
 
 /** CU001: ingreso del consultor (contra el LDAP) y del candidato (con su clave). */
@@ -24,13 +27,15 @@ public class GestorAutenticacion {
     private final ConsultorDAO consultorDAO;
     private final CandidatoDAO candidatoDAO;
     private final CuestionarioDAO cuestionarioDAO;
+    private final RegistroSesiones registroSesiones;
 
     public GestorAutenticacion(ILDAP ldap, ConsultorDAO consultorDAO, CandidatoDAO candidatoDAO,
-            CuestionarioDAO cuestionarioDAO) {
+            CuestionarioDAO cuestionarioDAO, RegistroSesiones registroSesiones) {
         this.ldap = ldap;
         this.consultorDAO = consultorDAO;
         this.candidatoDAO = candidatoDAO;
         this.cuestionarioDAO = cuestionarioDAO;
+        this.registroSesiones = registroSesiones;
     }
 
     public Consultor autenticarConsultor(String usuario, String contrasena) {
@@ -56,5 +61,24 @@ public class GestorAutenticacion {
             throw new ErroresValidacionException(ERROR_CANDIDATO);
         }
         return cuestionario.getIdCuestionario();
+    }
+
+    /** Valida al consultor y le abre una sesion: devuelve su token. */
+    public ConsultorAutenticadoDTO iniciarSesionConsultor(String usuario, String contrasena) {
+        Consultor consultor = autenticarConsultor(usuario, contrasena);
+        String token = registroSesiones.abrirSesionConsultor(consultor.getNombreUsuario());
+        return new ConsultorAutenticadoDTO(consultor.getNombreUsuario(), token);
+    }
+
+    /** Valida al candidato y le abre una sesion atada a su cuestionario: devuelve su token. */
+    public CuestionarioAsignadoDTO iniciarSesionCandidato(TipoDocumento tipo, String nroDocumento,
+            String clave) {
+        int idCuestionario = autenticarCandidato(tipo, nroDocumento, clave);
+        return new CuestionarioAsignadoDTO(idCuestionario,
+                registroSesiones.abrirSesionCandidato(idCuestionario));
+    }
+
+    public void cerrarSesion(String token) {
+        registroSesiones.cerrar(token);
     }
 }

@@ -6,11 +6,11 @@ import java.util.List;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ar.edu.utn.frsf.capitalhumano.config.ErroresValidacionException;
-import ar.edu.utn.frsf.capitalhumano.dominio.Consultor;
 import ar.edu.utn.frsf.capitalhumano.dominio.TipoDocumento;
 import ar.edu.utn.frsf.capitalhumano.dto.ConsultorAutenticadoDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.CredencialesCandidatoDTO;
@@ -42,9 +42,8 @@ public class AuthController {
         if (!errores.isEmpty()) {
             throw new ErroresValidacionException(errores);
         }
-        Consultor consultor = gestorAutenticacion.autenticarConsultor(
+        return gestorAutenticacion.iniciarSesionConsultor(
                 credenciales.usuario(), credenciales.contrasena());
-        return new ConsultorAutenticadoDTO(consultor.getNombreUsuario());
     }
 
     @PostMapping("/candidato")
@@ -65,9 +64,16 @@ public class AuthController {
         if (!errores.isEmpty()) {
             throw new ErroresValidacionException(errores);
         }
-        int idCuestionario = gestorAutenticacion.autenticarCandidato(
+        return gestorAutenticacion.iniciarSesionCandidato(
                 tipo, credenciales.nroDocumento().trim(), credenciales.clave());
-        return new CuestionarioAsignadoDTO(idCuestionario);
+    }
+
+    /** Cierra la sesion del token que viene en Authorization: Bearer. */
+    @PostMapping("/cerrar")
+    public void cerrarSesion(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        if (authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+            gestorAutenticacion.cerrarSesion(authorization.substring(7));
+        }
     }
 
     private boolean esVacio(String valor) {

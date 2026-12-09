@@ -25,6 +25,12 @@ public class ManejadorErrores {
         return ResponseEntity.badRequest().body(Map.of("errores", e.getErrores()));
     }
 
+    @ExceptionHandler(SesionNoAutorizadaException.class)
+    public ResponseEntity<Map<String, List<String>>> sinSesion(SesionNoAutorizadaException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("errores", List.of(e.getMessage())));
+    }
+
     @ExceptionHandler(ReglaNegocioException.class)
     public ResponseEntity<Map<String, List<String>>> reglaDeNegocio(ReglaNegocioException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("errores", e.getErrores()));

@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ar.edu.utn.frsf.capitalhumano.dto.ArchivoDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.EvaluacionDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.OrdenMeritoDTO;
-import ar.edu.utn.frsf.capitalhumano.dto.PuestoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.PuestoOrdenMeritoDTO;
 import ar.edu.utn.frsf.capitalhumano.gestor.GestorReportes;
 
 /** CU028. Solo traduce HTTP a llamadas a GestorReportes. */
@@ -41,7 +40,7 @@ public class ReporteController {
     }
 
     @GetMapping("/puestos")
-    public List<PuestoDTO> buscarPuestos(
+    public List<PuestoOrdenMeritoDTO> buscarPuestos(
             @RequestParam(required = false) String codigo,
             @RequestParam(required = false) String nombre,
             @RequestParam(required = false) String empresa) {
@@ -59,12 +58,11 @@ public class ReporteController {
     }
 
     @PostMapping("/impresion")
-    public ResponseEntity<byte[]> imprimirOrdenMerito(@RequestBody SolicitudOrdenMeritoDTO datos,
-            @RequestHeader(value = "X-Usuario", required = false) String nombreUsuario) {
+    public ResponseEntity<byte[]> imprimirOrdenMerito(@RequestBody SolicitudOrdenMeritoDTO datos) {
         List<OrdenMeritoDTO> ordenMerito =
                 gestorReportes.generarOrdenMerito(datos.codigoPuesto(), datos.idsEvaluaciones());
         ArchivoDTO archivo = gestorReportes.imprimirOrdenMerito(ordenMerito, datos.codigoPuesto(),
-                datos.idsEvaluaciones(), usuarioActual.resolver(nombreUsuario));
+                datos.idsEvaluaciones(), usuarioActual.actual());
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + archivo.nombre() + "\"")

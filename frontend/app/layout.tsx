@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'EvalPro - Gestión de Evaluaciones de Perfiles',
+  title: 'Capit@l Humano - Gestión de Evaluaciones de Perfiles',
   description: 'Sistema de gestión de evaluaciones de perfiles de Capit@l Humano',
 };
 

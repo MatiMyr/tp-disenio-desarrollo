@@ -1,5 +1,7 @@
 package ar.edu.utn.frsf.capitalhumano.dominio;
 
+import ar.edu.utn.frsf.capitalhumano.util.Textos;
+
 /**
  * Patron Factory: unico lugar donde se arma un {@link Factor} nuevo a partir de
  * los datos del alta (CU017). Normaliza los textos para que el gestor no
@@ -17,8 +19,8 @@ public final class FabricaFactor {
      */
     public static Factor crear(String codigo, String nombre, String descripcion, int nroOrden,
             Competencia competencia) {
-        Factor factor = new Factor(codigo.trim().toUpperCase(), nombre.trim());
-        factor.setDescripcion(descripcion == null || descripcion.isBlank() ? null : descripcion.trim());
+        Factor factor = new Factor(Textos.enMayusculas(codigo), Textos.enMayusculas(nombre));
+        factor.setDescripcion(descripcion == null || descripcion.isBlank() ? null : Textos.enMayusculas(descripcion));
         factor.setNroOrden(nroOrden);
         factor.setEliminado(false);
         factor.setCompetencia(competencia);

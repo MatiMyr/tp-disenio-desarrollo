@@ -1,4 +1,4 @@
-import { consultorActual } from './sesion';
+import { tokenActual } from './sesion';
 
 /**
  * Error que devuelve la API. El backend siempre responde los errores con la
@@ -20,9 +20,9 @@ function encabezados(conCuerpo: boolean): HeadersInit {
   if (conCuerpo) {
     headers['Content-Type'] = 'application/json';
   }
-  const usuario = consultorActual();
-  if (usuario) {
-    headers['X-Usuario'] = usuario;
+  const token = tokenActual();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
   }
   return headers;
 }
@@ -75,9 +75,9 @@ export const api = {
       formulario.append('archivo', archivo);
       const peticion = new XMLHttpRequest();
       peticion.open('POST', `/api${ruta}`);
-      const usuario = consultorActual();
-      if (usuario) {
-        peticion.setRequestHeader('X-Usuario', usuario);
+      const token = tokenActual();
+      if (token) {
+        peticion.setRequestHeader('Authorization', `Bearer ${token}`);
       }
       peticion.upload.onprogress = (evento) => {
         if (alAvanzar && evento.lengthComputable) {
