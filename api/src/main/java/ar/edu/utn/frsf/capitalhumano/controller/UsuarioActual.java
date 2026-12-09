@@ -6,21 +6,22 @@ import org.springframework.web.context.request.RequestContextHolder;
 
 import ar.edu.utn.frsf.capitalhumano.config.InterceptorSesion;
 import ar.edu.utn.frsf.capitalhumano.config.SesionNoAutorizadaException;
-import ar.edu.utn.frsf.capitalhumano.dao.ConsultorDAO;
 import ar.edu.utn.frsf.capitalhumano.dominio.Consultor;
+import ar.edu.utn.frsf.capitalhumano.gestor.GestorAutenticacion;
 
 /**
  * Consultor de la sesion del pedido en curso (lo deja el InterceptorSesion a
  * partir del token). Los controladores se lo pasan a los gestores que lo
- * registran (evaluaciones y auditoria de bajas).
+ * registran (evaluaciones y auditoria de bajas). El consultor lo resuelve
+ * GestorAutenticacion, no el DAO.
  */
 @Component
 public class UsuarioActual {
 
-    private final ConsultorDAO consultorDAO;
+    private final GestorAutenticacion gestorAutenticacion;
 
-    public UsuarioActual(ConsultorDAO consultorDAO) {
-        this.consultorDAO = consultorDAO;
+    public UsuarioActual(GestorAutenticacion gestorAutenticacion) {
+        this.gestorAutenticacion = gestorAutenticacion;
     }
 
     public Consultor actual() {
@@ -29,6 +30,6 @@ public class UsuarioActual {
         if (nombre == null) {
             throw new SesionNoAutorizadaException("Debe iniciar sesión para realizar esta operación");
         }
-        return consultorDAO.buscarOCrear(nombre.toString());
+        return gestorAutenticacion.obtenerConsultor(nombre.toString());
     }
 }

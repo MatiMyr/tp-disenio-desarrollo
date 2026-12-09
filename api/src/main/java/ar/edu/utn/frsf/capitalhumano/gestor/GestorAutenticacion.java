@@ -1,5 +1,8 @@
 package ar.edu.utn.frsf.capitalhumano.gestor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import ar.edu.utn.frsf.capitalhumano.config.ErroresValidacionException;
@@ -12,6 +15,8 @@ import ar.edu.utn.frsf.capitalhumano.dominio.Consultor;
 import ar.edu.utn.frsf.capitalhumano.dominio.Cuestionario;
 import ar.edu.utn.frsf.capitalhumano.dominio.TipoDocumento;
 import ar.edu.utn.frsf.capitalhumano.dto.ConsultorAutenticadoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.CredencialesCandidatoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.CredencialesConsultorDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.CuestionarioAsignadoDTO;
 import ar.edu.utn.frsf.capitalhumano.externo.ILDAP;
 
@@ -63,6 +68,54 @@ public class GestorAutenticacion {
         return cuestionario.getIdCuestionario();
     }
 
+    /**
+     * Valida que la pantalla haya mandado usuario y contraseña (informa los dos
+     * errores juntos) y despues autentica y abre la sesion del consultor.
+     */
+    public ConsultorAutenticadoDTO iniciarSesionConsultor(CredencialesConsultorDTO credenciales) {
+        List<String> errores = new ArrayList<>();
+        if (credenciales == null || esVacio(credenciales.usuario())) {
+            errores.add("Debe ingresar el usuario");
+        }
+        if (credenciales == null || esVacio(credenciales.contrasena())) {
+            errores.add("Debe ingresar la contraseña");
+        }
+        if (!errores.isEmpty()) {
+            throw new ErroresValidacionException(errores);
+        }
+        return iniciarSesionConsultor(credenciales.usuario(), credenciales.contrasena());
+    }
+
+    /**
+     * Valida que la pantalla haya mandado tipo y numero de documento y clave
+     * (informa todos los errores juntos) y despues autentica y abre la sesion
+     * del candidato.
+     */
+    public CuestionarioAsignadoDTO iniciarSesionCandidato(CredencialesCandidatoDTO credenciales) {
+        List<String> errores = new ArrayList<>();
+        TipoDocumento tipo = null;
+        try {
+            tipo = TipoDocumento.valueOf(credenciales.tipoDocumento());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            errores.add("Debe seleccionar el tipo de documento");
+        }
+        if (credenciales == null || esVacio(credenciales.nroDocumento())) {
+            errores.add("Debe ingresar el número de documento");
+        }
+        if (credenciales == null || esVacio(credenciales.clave())) {
+            errores.add("Debe ingresar la clave de ingreso");
+        }
+        if (!errores.isEmpty()) {
+            throw new ErroresValidacionException(errores);
+        }
+        return iniciarSesionCandidato(tipo, credenciales.nroDocumento().trim(), credenciales.clave());
+    }
+
+    /** Consultor de una sesion ya abierta (lo usa UsuarioActual en cada pedido). */
+    public Consultor obtenerConsultor(String nombreUsuario) {
+        return consultorDAO.buscarOCrear(nombreUsuario.trim());
+    }
+
     /** Valida al consultor y le abre una sesion: devuelve su token. */
     public ConsultorAutenticadoDTO iniciarSesionConsultor(String usuario, String contrasena) {
         Consultor consultor = autenticarConsultor(usuario, contrasena);
@@ -80,5 +133,9 @@ public class GestorAutenticacion {
 
     public void cerrarSesion(String token) {
         registroSesiones.cerrar(token);
+    }
+
+    private boolean esVacio(String valor) {
+        return valor == null || valor.isBlank();
     }
 }

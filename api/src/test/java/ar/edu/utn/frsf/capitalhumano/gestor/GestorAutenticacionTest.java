@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +27,8 @@ import ar.edu.utn.frsf.capitalhumano.dominio.Consultor;
 import ar.edu.utn.frsf.capitalhumano.dominio.Cuestionario;
 import ar.edu.utn.frsf.capitalhumano.dominio.TipoDocumento;
 import ar.edu.utn.frsf.capitalhumano.dto.ConsultorAutenticadoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.CredencialesCandidatoDTO;
+import ar.edu.utn.frsf.capitalhumano.dto.CredencialesConsultorDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.CuestionarioAsignadoDTO;
 import ar.edu.utn.frsf.capitalhumano.externo.ILDAP;
 
@@ -170,5 +176,58 @@ class GestorAutenticacionTest {
         assertTrue(registro.buscar(null).isEmpty());
         assertTrue(registro.buscar("  ").isEmpty());
         assertTrue(registro.buscar("inventado").isEmpty());
+    }
+
+    // ---------- validación de lo que manda la pantalla ----------
+
+    @Test
+    void consultorSinUsuarioNiContrasenaInformaLosDosErroresSinIrAlLdap() {
+        ErroresValidacionException e = assertThrows(ErroresValidacionException.class,
+                () -> gestor.iniciarSesionConsultor(new CredencialesConsultorDTO(" ", null)));
+
+        assertEquals(2, e.getErrores().size());
+        assertTrue(e.getErrores().get(0).contains("usuario"));
+        assertTrue(e.getErrores().get(1).contains("contraseña"));
+        verify(ldap, never()).validarCredenciales(anyString(), anyString());
+    }
+
+    @Test
+    void consultorConCredencialesCompletasAbreSesion() {
+        when(ldap.validarCredenciales("ana", "x")).thenReturn(true);
+        when(consultorDAO.buscarOCrear("ana")).thenReturn(new Consultor("ana"));
+
+        ConsultorAutenticadoDTO dto = gestor.iniciarSesionConsultor(new CredencialesConsultorDTO("ana", "x"));
+
+        assertTrue(registro.buscar(dto.token()).isPresent());
+    }
+
+    @Test
+    void candidatoSinDatosInformaTodosLosErroresSinBuscarlo() {
+        ErroresValidacionException e = assertThrows(ErroresValidacionException.class,
+                () -> gestor.iniciarSesionCandidato(new CredencialesCandidatoDTO("XX", " ", "")));
+
+        assertEquals(3, e.getErrores().size());
+        assertTrue(e.getErrores().get(0).contains("tipo de documento"));
+        verify(candidatoDAO, never()).buscarPorTipoYNroDocumento(any(), anyString());
+    }
+
+    @Test
+    void candidatoConDatosCompletosAbreSesion() {
+        Candidato candidato = mock(Candidato.class);
+        Cuestionario cuestionario = cuestionarioConClave(7, "ABCD1234");
+        when(candidatoDAO.buscarPorTipoYNroDocumento(TipoDocumento.DNI, "30111222")).thenReturn(candidato);
+        when(cuestionarioDAO.buscarActivoOEnProceso(candidato)).thenReturn(cuestionario);
+
+        CuestionarioAsignadoDTO dto = gestor.iniciarSesionCandidato(
+                new CredencialesCandidatoDTO("DNI", " 30111222 ", "ABCD1234"));
+
+        assertEquals(7, dto.idCuestionario());
+    }
+
+    @Test
+    void obtenerConsultorDeLaSesionLoBuscaPorNombre() {
+        when(consultorDAO.buscarOCrear("ana")).thenReturn(new Consultor("ana"));
+
+        assertEquals("ana", gestor.obtenerConsultor(" ana ").getNombreUsuario());
     }
 }
