@@ -94,8 +94,8 @@ class GestorFactoresTest {
         verify(factorDAO).guardar(captor.capture());
         Factor guardado = captor.getValue();
         assertEquals("FAC01", guardado.getCodigo());
-        assertEquals("Trabajo en equipo", guardado.getNombre());
-        assertEquals("Colabora", guardado.getDescripcion());
+        assertEquals("TRABAJO EN EQUIPO", guardado.getNombre());
+        assertEquals("COLABORA", guardado.getDescripcion());
         assertEquals(3, guardado.getNroOrden());
         assertEquals(competencia, guardado.getCompetencia());
     }
@@ -147,8 +147,8 @@ class GestorFactoresTest {
     @Test
     void altaConCodigoYNombreExistentesInformaAmbos() {
         when(competenciaDAO.buscarPorCodigo("COMP01")).thenReturn(competencia);
-        when(factorDAO.existeCodigo("fac01")).thenReturn(true);
-        when(factorDAO.existeNombre("Trabajo en equipo")).thenReturn(true);
+        when(factorDAO.existeCodigo("FAC01")).thenReturn(true);
+        when(factorDAO.existeNombre("TRABAJO EN EQUIPO")).thenReturn(true);
 
         List<String> errores = gestor.altaFactor(datosValidos());
 

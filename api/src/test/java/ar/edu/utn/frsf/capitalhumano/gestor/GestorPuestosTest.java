@@ -45,7 +45,7 @@ class GestorPuestosTest {
     @Test
     void altaValidaGuardaElPuestoConSusCompetencias() {
         when(competenciaDAO.buscarPorCodigo("C01")).thenReturn(new Competencia("C01", "Liderazgo"));
-        when(puestoDAO.existeCodigoONombre("P01", "Analista")).thenReturn(false);
+        when(puestoDAO.existeCodigoONombre("P01", "ANALISTA")).thenReturn(false);
 
         List<String> errores = gestor.altaPuesto(puesto(List.of(new CompetenciaRequeridaDTO("C01", null, 7.5))));
 
@@ -54,7 +54,7 @@ class GestorPuestosTest {
         verify(puestoDAO).guardar(captor.capture());
         Puesto guardado = captor.getValue();
         assertEquals("P01", guardado.getCodigo());
-        assertEquals("Analista", guardado.getNombre());
+        assertEquals("ANALISTA", guardado.getNombre());
         assertEquals(1, guardado.getCompetenciasRequeridas().size());
         assertEquals(7.5, guardado.getCompetenciasRequeridas().get(0).getPonderacionMinima());
     }
@@ -113,7 +113,7 @@ class GestorPuestosTest {
     @Test
     void codigoONombreExistenteEsError() {
         when(competenciaDAO.buscarPorCodigo("C01")).thenReturn(new Competencia("C01", "L"));
-        when(puestoDAO.existeCodigoONombre("P01", "Analista")).thenReturn(true);
+        when(puestoDAO.existeCodigoONombre("P01", "ANALISTA")).thenReturn(true);
 
         List<String> errores = gestor.altaPuesto(puesto(List.of(new CompetenciaRequeridaDTO("C01", null, 5.0))));
 

@@ -15,6 +15,7 @@ import ar.edu.utn.frsf.capitalhumano.dominio.Puesto;
 import ar.edu.utn.frsf.capitalhumano.dto.CompetenciaRequeridaDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PuestoDetalleDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.PuestoDTO;
+import ar.edu.utn.frsf.capitalhumano.util.Textos;
 
 /** Puestos: búsqueda (la usa CU025) y alta (CU009). */
 @Service
@@ -50,7 +51,7 @@ public class GestorPuestos {
         List<Competencia> competencias = new ArrayList<>();
         errores.addAll(validarCompetencias(datos.competencias(), competencias));
 
-        if (errores.isEmpty() && existeCodigoNombre(datos.codigo().trim(), datos.nombre().trim())) {
+        if (errores.isEmpty() && existeCodigoNombre(Textos.enMayusculas(datos.codigo()), Textos.enMayusculas(datos.nombre()))) {
             errores.add("Ya existe un puesto con ese código y/o nombre");
         }
         if (!errores.isEmpty()) {
@@ -58,10 +59,10 @@ public class GestorPuestos {
         }
 
         Puesto puesto = new Puesto();
-        puesto.setCodigo(datos.codigo().trim());
-        puesto.setNombre(datos.nombre().trim());
-        puesto.setDescripcion(datos.descripcion().trim());
-        puesto.setEmpresa(datos.empresa().trim());
+        puesto.setCodigo(Textos.enMayusculas(datos.codigo()));
+        puesto.setNombre(Textos.enMayusculas(datos.nombre()));
+        puesto.setDescripcion(Textos.enMayusculas(datos.descripcion()));
+        puesto.setEmpresa(Textos.enMayusculas(datos.empresa()));
         for (int i = 0; i < competencias.size(); i++) {
             puesto.agregarCompetenciaRequerida(competencias.get(i),
                     datos.competencias().get(i).ponderacionMinima());

@@ -304,7 +304,7 @@ class GestorCuestionariosTest {
         when(cuestionario.buscarBloque(1)).thenReturn(bloque);
         when(cuestionario.obtenerEstado()).thenReturn("EN_PROCESO");
         when(cuestionario.getBloques()).thenReturn(List.of(bloque, bloqueConUnaPregunta(2)));
-        when(cuestionario.primerBloqueSinResponder()).thenReturn(bloqueConUnaPregunta(2));
+        when(cuestionario.primerBloqueSinResponder()).thenReturn(bloque, bloqueConUnaPregunta(2));
 
         BloqueRespondidoDTO dto = new BloqueRespondidoDTO(ID, 1, List.of(new RespuestaSeleccionadaDTO(11, 5)));
         CuestionarioWizardDTO wizard = gestor.responderBloque(dto);

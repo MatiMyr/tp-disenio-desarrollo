@@ -6,6 +6,8 @@ type Base = {
   opcional?: boolean;
   ancho?: 'narrow' | 'wide' | 'full';
   error?: boolean;
+  /** Por defecto los datos literales se ingresan SIEMPRE en mayúsculas; con esto se conserva lo tipeado. */
+  sinMayusculas?: boolean;
 };
 
 type PropsTexto = Base & {
@@ -17,6 +19,11 @@ type PropsTexto = Base & {
   deshabilitado?: boolean;
   onEnter?: () => void;
 };
+
+/** Los datos literales se ingresan siempre en mayúsculas, sin importar el estado de bloq mayús. */
+function aMayusculas(valor: string, conservar?: boolean): string {
+  return conservar ? valor : valor.toUpperCase();
+}
 
 function clases(ancho?: string) {
   return `field${ancho ? ` ${ancho}` : ''}`;
@@ -47,7 +54,7 @@ export function CampoTexto(props: PropsTexto) {
         disabled={deshabilitado}
         autoComplete="off"
         spellCheck={false}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(aMayusculas(e.target.value, props.sinMayusculas || tipo === 'password'))}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && onEnter) {
             e.preventDefault();
@@ -125,7 +132,7 @@ export function CampoArea(props: PropsArea) {
         placeholder={marcador}
         rows={filas ?? 3}
         spellCheck={false}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => onChange(aMayusculas(e.target.value, props.sinMayusculas))}
       />
     </div>
   );

@@ -10,6 +10,7 @@ import ar.edu.utn.frsf.capitalhumano.dominio.Competencia;
 import ar.edu.utn.frsf.capitalhumano.dominio.TipoCompetencia;
 import ar.edu.utn.frsf.capitalhumano.dto.CompetenciaDetalleDTO;
 import ar.edu.utn.frsf.capitalhumano.dto.CompetenciaDTO;
+import ar.edu.utn.frsf.capitalhumano.util.Textos;
 
 /** CU013: dar de alta competencia. */
 @Service
@@ -70,15 +71,15 @@ public class GestorCompetencias {
             errores.add("Los siguientes campos superan la longitud máxima: " + String.join(" · ", largos));
         }
 
-        if (errores.isEmpty() && existeCodigoNombre(datos.codigo().trim(), datos.nombre().trim())) {
+        if (errores.isEmpty() && existeCodigoNombre(Textos.enMayusculas(datos.codigo()), Textos.enMayusculas(datos.nombre()))) {
             errores.add("Ya existe una competencia con ese código y/o nombre");
         }
         if (!errores.isEmpty()) {
             return errores;
         }
 
-        Competencia competencia = new Competencia(datos.codigo().trim(), datos.nombre().trim());
-        competencia.setDescripcion(datos.descripcion().trim());
+        Competencia competencia = new Competencia(Textos.enMayusculas(datos.codigo()), Textos.enMayusculas(datos.nombre()));
+        competencia.setDescripcion(Textos.enMayusculas(datos.descripcion()));
         competencia.setTipo(TIPO_POR_DEFECTO);
         competenciaDAO.guardar(competencia);
         return errores;
