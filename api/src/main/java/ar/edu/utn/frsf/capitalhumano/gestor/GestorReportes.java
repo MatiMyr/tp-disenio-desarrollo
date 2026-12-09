@@ -126,13 +126,27 @@ public class GestorReportes {
         }
 
         aptos.sort(Comparator.comparing(OrdenMeritoDTO::puntajeObtenido).reversed());
-        noAptos.sort(Comparator.comparing(OrdenMeritoDTO::estadoCuestionario)
+        noAptos.sort(Comparator.comparing((OrdenMeritoDTO f) -> posicionDelGrupo(f.estadoCuestionario()))
                 .thenComparing(f -> f.puntajeObtenido() == null ? -1f : f.puntajeObtenido(),
                         Comparator.reverseOrder()));
 
         List<OrdenMeritoDTO> ordenMerito = new ArrayList<>(aptos);
         ordenMerito.addAll(noAptos);
         return ordenMerito;
+    }
+
+    /**
+     * Orden en que se agrupan los que no son aptos, el mismo en la pantalla y en
+     * el PDF: completos, en curso (en proceso y activos), incompletos y sin contestar.
+     */
+    private static final List<String> ORDEN_GRUPOS = List.of(
+            EstadoCuestionario.COMPLETO.name(), EstadoCuestionario.EN_PROCESO.name(),
+            EstadoCuestionario.ACTIVO.name(), EstadoCuestionario.INCOMPLETO.name(),
+            EstadoCuestionario.SIN_CONTESTAR.name());
+
+    private static int posicionDelGrupo(String estado) {
+        int posicion = ORDEN_GRUPOS.indexOf(estado);
+        return posicion < 0 ? ORDEN_GRUPOS.size() : posicion;
     }
 
     private OrdenMeritoDTO aFila(Cuestionario cuestionario, String estado, Float puntaje,
@@ -166,6 +180,9 @@ public class GestorReportes {
 
         List<OrdenMeritoDTO> aptos = ordenMerito.stream().filter(OrdenMeritoDTO::apto).toList();
         List<OrdenMeritoDTO> completos = porEstado(ordenMerito, EstadoCuestionario.COMPLETO, false);
+        List<OrdenMeritoDTO> enCurso = new ArrayList<>(
+                porEstado(ordenMerito, EstadoCuestionario.EN_PROCESO, false));
+        enCurso.addAll(porEstado(ordenMerito, EstadoCuestionario.ACTIVO, false));
         List<OrdenMeritoDTO> incompletos = porEstado(ordenMerito, EstadoCuestionario.INCOMPLETO, false);
         List<OrdenMeritoDTO> sinContestar = porEstado(ordenMerito, EstadoCuestionario.SIN_CONTESTAR, false);
 
@@ -180,6 +197,7 @@ public class GestorReportes {
         List<SeccionInformeDTO> secciones = new ArrayList<>();
         secciones.add(seccionAptos(aptos, puesto));
         secciones.add(seccionCompletosNoAptos(completos));
+        secciones.add(seccionEnCurso(enCurso));
         secciones.add(seccionIncompletos(incompletos));
         secciones.add(seccionSinContestar(sinContestar));
 
@@ -252,6 +270,29 @@ public class GestorReportes {
                 List.of("Tipo doc.", "Documento", "Apellido", "Nombre", "Puntaje", "Fecha inicio",
                         "Fecha fin", "Accesos"),
                 filas);
+    }
+
+    /**
+     * CU028 pide mostrar a todos los candidatos de las evaluaciones elegidas:
+     * también los que todavía no terminaron (en proceso) o no empezaron (activo).
+     */
+    private SeccionInformeDTO seccionEnCurso(List<OrdenMeritoDTO> enCurso) {
+        List<List<String>> filas = new ArrayList<>();
+        for (OrdenMeritoDTO fila : enCurso) {
+            filas.add(List.of(fila.tipoDocumento(), fila.nroDocumento(), fila.apellido(),
+                    fila.nombre(), etiquetaEstado(fila.estadoCuestionario()),
+                    formatear(fila.fechaInicio()), formatear(fila.ultimoIngreso()),
+                    String.valueOf(fila.cantidadAccesos())));
+        }
+        return new SeccionInformeDTO("No aptos · cuestionario en curso",
+                "Todavía pueden responder: en proceso (ya ingresaron) o activo (no ingresaron). Sin puntaje.",
+                List.of("Tipo doc.", "Documento", "Apellido", "Nombre", "Estado", "Fecha inicio",
+                        "Último ingreso", "Accesos"),
+                filas);
+    }
+
+    private String etiquetaEstado(String estado) {
+        return EstadoCuestionario.EN_PROCESO.name().equals(estado) ? "En proceso" : "Activo";
     }
 
     private SeccionInformeDTO seccionIncompletos(List<OrdenMeritoDTO> incompletos) {

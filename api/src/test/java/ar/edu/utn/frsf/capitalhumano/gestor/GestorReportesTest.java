@@ -165,15 +165,20 @@ class GestorReportesTest {
         Cuestionario medio = completo("Medio", 4f, true);
         Cuestionario inc = sinPuntaje("Inc", "INCOMPLETO");
         Cuestionario alto = completo("Alto", 4.8f, true);
-        when(cuestionarioDAO.buscarPorEvaluacion(evaluacion)).thenReturn(List.of(sin, bajo, medio, inc, alto));
+        Cuestionario act = sinPuntaje("Act", "ACTIVO");
+        Cuestionario proc = sinPuntaje("Proc", "EN_PROCESO");
+        when(cuestionarioDAO.buscarPorEvaluacion(evaluacion))
+                .thenReturn(List.of(sin, act, bajo, medio, inc, proc, alto));
 
         List<OrdenMeritoDTO> orden = gestor.generarOrdenMerito("P01", List.of(1));
 
-        assertEquals(List.of("Alto", "Medio", "Bajo", "Inc", "Sin"),
+        // no aptos agrupados por estado: completos, en proceso, activos, incompletos, sin contestar
+        assertEquals(List.of("Alto", "Medio", "Bajo", "Proc", "Act", "Inc", "Sin"),
                 orden.stream().map(OrdenMeritoDTO::apellido).toList());
         assertTrue(orden.get(0).apto());
         assertFalse(orden.get(2).apto());
         assertEquals(null, orden.get(3).puntajeObtenido());
+        assertEquals(null, orden.get(5).puntajeObtenido());
     }
 
     @Test
@@ -209,7 +214,13 @@ class GestorReportesTest {
         OrdenMeritoDTO sinContestar = new OrdenMeritoDTO("DNI", "30000004", "Sin", "Ana", null,
                 "SIN_CONTESTAR", LocalDateTime.of(2026, 12, 1, 10, 0), null, null, null, 0, false);
 
-        ArchivoDTO archivo = gestor.imprimirOrdenMerito(List.of(apto, noApto, incompleto, sinContestar),
+        OrdenMeritoDTO enProceso = new OrdenMeritoDTO("DNI", "30000005", "Proc", "Ana", null, "EN_PROCESO",
+                null, LocalDateTime.of(2026, 12, 2, 8, 0), null, LocalDateTime.of(2026, 12, 2, 8, 10), 1, false);
+        OrdenMeritoDTO activo = new OrdenMeritoDTO("DNI", "30000006", "Act", "Ana", null, "ACTIVO",
+                LocalDateTime.of(2026, 12, 1, 10, 0), null, null, null, 0, false);
+
+        ArchivoDTO archivo = gestor.imprimirOrdenMerito(
+                List.of(apto, noApto, enProceso, activo, incompleto, sinContestar),
                 "P01", List.of(1), new Consultor("consultor"));
 
         assertTrue(archivo.nombre().endsWith("-Orden-de-Merito.pdf"));
@@ -217,12 +228,18 @@ class GestorReportesTest {
         ArgumentCaptor<InformeDTO> captor = ArgumentCaptor.forClass(InformeDTO.class);
         verify(impresora).imprimir(captor.capture(), anyString());
         InformeDTO informe = captor.getValue();
-        assertEquals(4, informe.secciones().size());
+        assertEquals(5, informe.secciones().size());
+        // los que todavía están respondiendo o no empezaron también salen en el listado (CU028)
+        assertEquals(2, informe.secciones().get(2).filas().size());
+        assertEquals("En proceso", informe.secciones().get(2).filas().get(0).get(4));
+        assertEquals("Activo", informe.secciones().get(2).filas().get(1).get(4));
+        int filasTotales = informe.secciones().stream().mapToInt(sec -> sec.filas().size()).sum();
+        assertEquals(6, filasTotales);
         assertEquals("consultor", informe.firmante());
         assertTrue(informe.pie().startsWith("Capit@l Humano"));
         assertTrue(informe.datos().stream().anyMatch(p -> p.valor().startsWith("TODAS")));
         assertTrue(informe.resumen().stream().anyMatch(p -> p.etiqueta().equals("Tasa de aptitud")
-                && p.valor().equals("25 %")));
+                && p.valor().equals("17 %")));
     }
 
     @Test
