@@ -40,19 +40,19 @@ export default function PantallaIngreso() {
     setEnviando(true);
     try {
       if (rol === 'consultor') {
-        const datos = await api.post<{ nombreUsuario: string }>('/auth/consultor', {
+        const datos = await api.post<{ nombreUsuario: string; token: string }>('/auth/consultor', {
           usuario,
           contrasena,
         });
-        guardarConsultor(datos.nombreUsuario);
+        guardarConsultor(datos.nombreUsuario, datos.token);
         router.push('/inicio');
       } else {
-        const datos = await api.post<{ idCuestionario: number }>('/auth/candidato', {
+        const datos = await api.post<{ idCuestionario: number; token: string }>('/auth/candidato', {
           tipoDocumento,
           nroDocumento,
           clave,
         });
-        guardarCuestionario(datos.idCuestionario);
+        guardarCuestionario(datos.idCuestionario, datos.token);
         router.push('/cuestionario');
       }
     } catch (e) {
