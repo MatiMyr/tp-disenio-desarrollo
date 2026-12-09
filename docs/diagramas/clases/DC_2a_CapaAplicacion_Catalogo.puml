@@ -1,0 +1,158 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+title DC_2a - Capa de aplicación: catálogo (CU009, CU013, CU017, CU020-CU024, CU029)
+
+package "Gestores" {
+  class GestorPuestos <<control>> {
+    +buscarPuestos(codigo : String, nombre : String, empresa : String) : List<PuestoDTO>
+    +altaPuesto(datos : PuestoDetalleDTO) : List<String>
+    +existeCodigoNombre(codigo : String, nombre : String) : boolean
+    +validarPuestoEnUso(codigo : String) : boolean
+    -validarDatos(datos : PuestoDetalleDTO) : List<String>
+    -validarCompetencias(pedidas : List<CompetenciaRequeridaDTO>, encontradas : List<Competencia>) : List<String>
+  }
+  class GestorCompetencias <<control>> {
+    +buscarCompetencias(nombre : String) : List<CompetenciaDTO>
+    +altaCompetencia(datos : CompetenciaDetalleDTO) : List<String>
+    +existeCodigoNombre(codigo : String, nombre : String) : boolean
+    +validarCompetenciaEnUso(codigo : String) : boolean
+  }
+  class GestorFactores <<control>> {
+    +buscarFactores(codigoCompetencia : String, nombre : String) : List<FactorDTO>
+    +validarOrden(codigoCompetencia : String, orden : int) : boolean
+    +obtenerOrdenesOcupados(codigoCompetencia : String) : List<Integer>
+    +altaFactor(datos : FactorDetalleDTO) : List<String>
+  }
+  class GestorPreguntas <<control>> {
+    +buscarPreguntas(filtros : FiltroPreguntaDTO) : List<PreguntaDTO>
+    +obtenerCompetencias() : List<CompetenciaDTO>
+    +obtenerFactores(codigoCompetencia : String) : List<FactorDTO>
+    +altaPregunta(datos : PreguntaDetalleDTO) : List<String>
+    +obtenerPregunta(codigo : String) : PreguntaDetalleDTO
+    +modificarPregunta(datos : PreguntaDetalleDTO) : List<String>
+    +bajaPregunta(codigo : String, consultor : Consultor) : String
+    -validarDatosModificables(datos : PreguntaDetalleDTO) : List<String>
+    +existePregunta(codigoCompetencia : String, codigoFactor : String, nombre : String, enunciado : String) : boolean
+    -validarDatos(datos : PreguntaDetalleDTO) : List<String>
+    +validarPonderaciones(opciones : List<PonderacionOpcionDTO>) : boolean
+  }
+  class GestorPlantillasRespuesta <<control>> {
+    +buscarPlantillas(nombre : String) : List<PlantillaRespuestaDTO>
+    +obtenerPlantilla(idPlantilla : int) : PlantillaRespuestaDetalleDTO
+    +altaPlantilla(datos : PlantillaRespuestaDetalleDTO) : List<String>
+    -validarDatos(datos : PlantillaRespuestaDetalleDTO, errores : List<String>)
+    -validarItems(items : List<ItemPlantillaDTO>, errores : List<String>)
+  }
+}
+package "DTO" {
+  class CompetenciaDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+  }
+  class CompetenciaDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+  }
+  class CompetenciaRequeridaDTO <<DTO>> {
+    -codigoCompetencia : String
+    -nombreCompetencia : String
+    -ponderacionMinima : Double
+  }
+  class FactorDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -nombreCompetencia : String
+  }
+  class FactorDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -codigoCompetencia : String
+    -nroOrden : Integer
+  }
+  class FiltroPreguntaDTO <<DTO>> {
+    -codigoCompetencia : String
+    -codigoFactor : String
+    -nombre : String
+  }
+  class ItemPlantillaDTO <<DTO>> {
+    -orden : int
+    -descripcion : String
+  }
+  class PlantillaRespuestaDTO <<DTO>> {
+    -idPlantilla : int
+    -nombre : String
+    -descripcion : String
+  }
+  class PlantillaRespuestaDetalleDTO <<DTO>> {
+    -idPlantilla : int
+    -nombre : String
+    -descripcion : String
+    -items : List<ItemPlantillaDTO>
+  }
+  class PonderacionOpcionDTO <<DTO>> {
+    -orden : int
+    -descripcion : String
+    -ponderacion : Double
+  }
+  class PreguntaDTO <<DTO>> {
+    -codigo : String
+    -nombreCompetencia : String
+    -nombreFactor : String
+    -nombrePregunta : String
+  }
+  class PreguntaDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombrePregunta : String
+    -enunciado : String
+    -descripcion : String
+    -codigoCompetencia : String
+    -codigoFactor : String
+    -opciones : List<PonderacionOpcionDTO>
+  }
+  class PuestoDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -empresa : String
+  }
+  class PuestoDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -empresa : String
+    -competencias : List<CompetenciaRequeridaDTO>
+  }
+}
+package "Dominio (referencia)" {
+  class Consultor <<entity>>
+}
+GestorPuestos ..> PuestoDTO
+GestorPuestos ..> PuestoDetalleDTO
+GestorCompetencias ..> CompetenciaDTO
+GestorCompetencias ..> CompetenciaDetalleDTO
+GestorFactores ..> FactorDTO
+GestorFactores ..> FactorDetalleDTO
+GestorPreguntas ..> CompetenciaDTO
+GestorPreguntas ..> FactorDTO
+GestorPreguntas ..> FiltroPreguntaDTO
+GestorPreguntas ..> PonderacionOpcionDTO
+GestorPreguntas ..> PreguntaDTO
+GestorPreguntas ..> PreguntaDetalleDTO
+GestorPreguntas ..> Consultor
+GestorPlantillasRespuesta ..> PlantillaRespuestaDTO
+GestorPlantillasRespuesta ..> PlantillaRespuestaDetalleDTO
+PlantillaRespuestaDetalleDTO "1" *-- "*" ItemPlantillaDTO
+PreguntaDetalleDTO "1" *-- "*" PonderacionOpcionDTO
+PuestoDetalleDTO "1" *-- "*" CompetenciaRequeridaDTO
+note bottom of GestorPreguntas
+  Las altas y modificaciones devuelven la lista de
+  errores de validación (vacía = se guardó).
+  El controller la traduce a HTTP 400.
+end note
+@enduml

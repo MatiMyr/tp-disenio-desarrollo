@@ -1,0 +1,163 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+title DC_2b - Capa de aplicación: evaluación (CU006, CU025, CU026, CU028)
+
+package "Gestores" {
+  class GestorCandidatos <<control>> {
+    +importarCandidatos(archivo : InputStream) : EstadisticaImportacionDTO
+    -validarSinRepetidos(candidatos : List<Candidato>)
+    +buscarCandidatos(apellido : String, nombre : String, nroCandidato : Integer) : List<CandidatoGestionDTO>
+  }
+  class GestorEvaluaciones <<control>> {
+    +tieneCuestionarioActivo(nroCandidato : int) : boolean
+    +validarCompetenciasEvaluables(codigoPuesto : String) : List<CompetenciaEvaluableDTO>
+    +generarClaves(candidatos : List<CandidatoGestionDTO>) : List<CandidatoClaveDTO>
+    +generarClaveAleatoria() : String
+    +evaluarCandidatos(claves : List<CandidatoClaveDTO>, codigoPuesto : String, consultor : Consultor)
+    +validarClaves(claves : List<CandidatoClaveDTO>) : List<String>
+    +generarCuestionarios(claves : List<CandidatoClaveDTO>, evaluacion : Evaluacion)
+    +exportarClavesExcel(claves : List<CandidatoClaveDTO>, carpeta : String, nombrePuesto : String) : ArchivoDTO
+  }
+  class GestorCuestionarios <<control>> {
+    +recuperarCuestionario(idCuestionario : int) : CandidatoCuestionarioDTO
+    +comenzar(idCuestionario : int) : CuestionarioWizardDTO
+    +responderBloque(bloqueRespondido : BloqueRespondidoDTO) : CuestionarioWizardDTO
+    +validarBloqueCompleto(bloqueRespondido : BloqueRespondidoDTO) : boolean
+    +calcularResultados(cuestionario : Cuestionario)
+    +verificarTiempoMaximo(cuestionario : Cuestionario) : boolean
+  }
+  class GestorReportes <<control>> {
+    +buscarPuestos(codigo : String, nombre : String, empresa : String) : List<PuestoOrdenMeritoDTO>
+    +obtenerEvaluaciones(codigoPuesto : String) : List<EvaluacionDTO>
+    +generarOrdenMerito(codigoPuesto : String, evaluaciones : List<Integer>) : List<OrdenMeritoDTO>
+    +imprimirOrdenMerito(ordenMerito : List<OrdenMeritoDTO>, codigoPuesto : String, evaluaciones : List<Integer>, consultor : Consultor) : ArchivoDTO
+  }
+}
+package "DTO" {
+  class ArchivoDTO <<DTO>> {
+    -nombre : String
+    -contenido : byte[]
+  }
+  class BloqueRespondidoDTO <<DTO>> {
+    -idCuestionario : int
+    -nroBloque : int
+    -respuestas : List<RespuestaSeleccionadaDTO>
+  }
+  class CandidatoClaveDTO <<DTO>> {
+    -nroCandidato : int
+    -apellido : String
+    -nombre : String
+    -tipoDocumento : String
+    -nroDocumento : String
+    -clave : String
+  }
+  class CandidatoCuestionarioDTO <<DTO>> {
+    -nombreCandidato : String
+    -idCuestionario : int
+    -estado : String
+    -tiempoRestante : int
+    -instrucciones : String
+  }
+  class CandidatoGestionDTO <<DTO>> {
+    -nroCandidato : int
+    -apellido : String
+    -nombre : String
+    -tipoDocumento : String
+    -nroDocumento : String
+  }
+  class CompetenciaEvaluableDTO <<DTO>> {
+    -nombreCompetencia : String
+    -ponderacionMinima : double
+    -evaluable : boolean
+  }
+  class CuestionarioWizardDTO <<DTO>> {
+    -idCuestionario : int
+    -nroBloqueActual : int
+    -cantidadBloquesTotales : int
+    -preguntas : List<PreguntaCuestionarioDTO>
+  }
+  class EstadisticaImportacionDTO <<DTO>> {
+    -candidatosCreados : int
+    -candidatosActualizados : int
+    -candidatosEliminados : int
+  }
+  class EvaluacionDTO <<DTO>> {
+    -idEvaluacion : int
+    -fechaCreacion : DateTime
+  }
+  class ItemOpcionRespuestaDTO <<DTO>> {
+    -idOpcion : int
+    -orden : int
+    -descripcion : String
+  }
+  class OrdenMeritoDTO <<DTO>> {
+    -tipoDocumento : String
+    -nroDocumento : String
+    -apellido : String
+    -nombre : String
+    -puntajeObtenido : Float
+    -estadoCuestionario : String
+    -fechaCreacion : DateTime
+    -fechaInicio : DateTime
+    -fechaFin : DateTime
+    -ultimoIngreso : DateTime
+    -cantidadAccesos : int
+    -apto : boolean
+  }
+  class PreguntaCuestionarioDTO <<DTO>> {
+    -idPreguntaCuestionario : int
+    -enunciado : String
+    -opciones : List<ItemOpcionRespuestaDTO>
+  }
+  class PuestoOrdenMeritoDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -empresa : String
+    -candidatos : int
+    -evaluacionesCompletas : int
+  }
+  class RespuestaSeleccionadaDTO <<DTO>> {
+    -idPreguntaCuestionario : int
+    -idItemOpcionElegido : int
+  }
+}
+package "Dominio (referencia)" {
+  class Consultor <<entity>>
+  class Cuestionario <<entity>>
+  class Evaluacion <<entity>>
+}
+GestorCandidatos ..> CandidatoGestionDTO
+GestorCandidatos ..> EstadisticaImportacionDTO
+GestorEvaluaciones ..> ArchivoDTO
+GestorEvaluaciones ..> CandidatoClaveDTO
+GestorEvaluaciones ..> CandidatoGestionDTO
+GestorEvaluaciones ..> CompetenciaEvaluableDTO
+GestorEvaluaciones ..> Consultor
+GestorEvaluaciones ..> Evaluacion
+GestorCuestionarios ..> BloqueRespondidoDTO
+GestorCuestionarios ..> CandidatoCuestionarioDTO
+GestorCuestionarios ..> CuestionarioWizardDTO
+GestorCuestionarios ..> Cuestionario
+GestorReportes ..> ArchivoDTO
+GestorReportes ..> EvaluacionDTO
+GestorReportes ..> OrdenMeritoDTO
+GestorReportes ..> PuestoOrdenMeritoDTO
+GestorReportes ..> Consultor
+BloqueRespondidoDTO "1" *-- "*" RespuestaSeleccionadaDTO
+CuestionarioWizardDTO "1" *-- "*" PreguntaCuestionarioDTO
+PreguntaCuestionarioDTO "1" *-- "*" ItemOpcionRespuestaDTO
+note bottom of GestorReportes
+  El PDF del orden de mérito agrupa: aptos, completos no aptos,
+  cuestionario en curso (EN_PROCESO y ACTIVO), incompletos
+  y sin contestar.
+end note
+note bottom of GestorEvaluaciones
+  Las claves tienen 8 caracteres con al menos una letra
+  y un dígito (generarClaveAleatoria y validarClaves).
+end note
+@enduml

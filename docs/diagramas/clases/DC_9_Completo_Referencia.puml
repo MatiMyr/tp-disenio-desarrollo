@@ -1,0 +1,879 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+left to right direction
+title DC_9 - Diagrama de clases completo (referencia)
+package "Presentación (controller)" {
+  class AuthController <<boundary>> {
+    +autenticarConsultor(credenciales : CredencialesConsultorDTO) : ConsultorAutenticadoDTO
+    +autenticarCandidato(credenciales : CredencialesCandidatoDTO) : CuestionarioAsignadoDTO
+    +cerrarSesion(authorization : String)
+  }
+  class CandidatoController <<boundary>> {
+    +buscarCandidatos(apellido : String, nombre : String, nroCandidato : Integer) : List<CandidatoGestionDTO>
+    +importarCandidatos(archivo : MultipartFile) : EstadisticaImportacionDTO
+  }
+  class CompetenciaController <<boundary>> {
+    +buscar(nombre : String) : List<CompetenciaDTO>
+    +alta(datos : CompetenciaDetalleDTO)
+  }
+  class ConfiguracionController <<boundary>> {
+    +obtenerConfiguracion() : ConfiguracionDTO
+  }
+  class CuestionarioController <<boundary>> {
+    +recuperarCuestionario(id : int) : CandidatoCuestionarioDTO
+    +comenzar(id : int) : CuestionarioWizardDTO
+    +responderBloque(id : int, nroBloque : int, datos : RespuestasBloqueDTO) : CuestionarioWizardDTO
+  }
+  class EvaluacionController <<boundary>> {
+    +verificarCandidatos(datos : VerificacionDTO) : List<Integer>
+    +competenciasDelPuesto(codigo : String) : List<CompetenciaEvaluableDTO>
+    +generarClaves(datos : GeneracionClavesDTO) : List<CandidatoClaveDTO>
+    +evaluarCandidatos(datos : EvaluacionNuevaDTO)
+    +exportarClavesExcel(datos : ExportacionClavesDTO) : ResponseEntity<byte[]>
+  }
+  class FactorController <<boundary>> {
+    +buscarFactores(competencia : String, nombre : String) : List<FactorDTO>
+    +obtenerOrdenesOcupados(codigo : String) : List<Integer>
+    +altaFactor(datos : FactorDetalleDTO)
+  }
+  class PlantillaController <<boundary>> {
+    +buscarPlantillas(nombre : String) : List<PlantillaRespuestaDTO>
+    +obtenerPlantilla(id : int) : PlantillaRespuestaDetalleDTO
+    +altaPlantilla(datos : PlantillaRespuestaDetalleDTO)
+  }
+  class PreguntaController <<boundary>> {
+    +buscarPreguntas(competencia : String, factor : String, nombre : String) : List<PreguntaDTO>
+    +obtenerCompetencias() : List<CompetenciaDTO>
+    +obtenerFactores(codigo : String) : List<FactorDTO>
+    +altaPregunta(datos : PreguntaDetalleDTO)
+    +obtenerPregunta(codigo : String) : PreguntaDetalleDTO
+    +modificarPregunta(codigo : String, datos : PreguntaDetalleDTO)
+    +bajaPregunta(codigo : String)
+  }
+  class PuestoController <<boundary>> {
+    +buscarPuestos(codigo : String, nombre : String, empresa : String) : List<PuestoDTO>
+    +altaPuesto(datos : PuestoDetalleDTO)
+  }
+  class ReporteController <<boundary>> {
+    +buscarPuestos(codigo : String, nombre : String, empresa : String) : List<PuestoOrdenMeritoDTO>
+    +obtenerEvaluaciones(codigo : String) : List<EvaluacionDTO>
+    +generarOrdenMerito(datos : SolicitudOrdenMeritoDTO) : List<OrdenMeritoDTO>
+    +imprimirOrdenMerito(datos : SolicitudOrdenMeritoDTO) : ResponseEntity<byte[]>
+  }
+  class UsuarioActual <<boundary>> {
+    +actual() : Consultor
+  }
+}
+package "Gestores" {
+  class GestorAuditoria <<control>> {
+    +registrarBaja(consultor : Consultor, entidadAfectada : String, fechaHora : DateTime)
+    +registrarEjecucionProceso(fechaHora : DateTime, accion : String)
+  }
+  class GestorAutenticacion <<control>> {
+    +autenticarConsultor(usuario : String, contrasena : String) : Consultor
+    +autenticarCandidato(tipo : TipoDocumento, nroDocumento : String, clave : String) : int
+    +iniciarSesionConsultor(credenciales : CredencialesConsultorDTO) : ConsultorAutenticadoDTO
+    +iniciarSesionCandidato(credenciales : CredencialesCandidatoDTO) : CuestionarioAsignadoDTO
+    +obtenerConsultor(nombreUsuario : String) : Consultor
+    +iniciarSesionConsultor(usuario : String, contrasena : String) : ConsultorAutenticadoDTO
+    +iniciarSesionCandidato(tipo : TipoDocumento, nroDocumento : String, clave : String) : CuestionarioAsignadoDTO
+    +cerrarSesion(token : String)
+  }
+  class GestorCandidatos <<control>> {
+    +importarCandidatos(archivo : InputStream) : EstadisticaImportacionDTO
+    -validarSinRepetidos(candidatos : List<Candidato>)
+    +buscarCandidatos(apellido : String, nombre : String, nroCandidato : Integer) : List<CandidatoGestionDTO>
+  }
+  class GestorCompetencias <<control>> {
+    +buscarCompetencias(nombre : String) : List<CompetenciaDTO>
+    +altaCompetencia(datos : CompetenciaDetalleDTO) : List<String>
+    +existeCodigoNombre(codigo : String, nombre : String) : boolean
+    +validarCompetenciaEnUso(codigo : String) : boolean
+  }
+  class GestorConfiguracion <<control>> {
+    +obtenerConfiguracion() : ConfiguracionDTO
+    +obtenerCandidatosPorPagina() : int
+  }
+  class GestorCuestionarios <<control>> {
+    +recuperarCuestionario(idCuestionario : int) : CandidatoCuestionarioDTO
+    +comenzar(idCuestionario : int) : CuestionarioWizardDTO
+    +responderBloque(bloqueRespondido : BloqueRespondidoDTO) : CuestionarioWizardDTO
+    +validarBloqueCompleto(bloqueRespondido : BloqueRespondidoDTO) : boolean
+    +calcularResultados(cuestionario : Cuestionario)
+    +verificarTiempoMaximo(cuestionario : Cuestionario) : boolean
+  }
+  class GestorEvaluaciones <<control>> {
+    +tieneCuestionarioActivo(nroCandidato : int) : boolean
+    +validarCompetenciasEvaluables(codigoPuesto : String) : List<CompetenciaEvaluableDTO>
+    +generarClaves(candidatos : List<CandidatoGestionDTO>) : List<CandidatoClaveDTO>
+    +generarClaveAleatoria() : String
+    +evaluarCandidatos(claves : List<CandidatoClaveDTO>, codigoPuesto : String, consultor : Consultor)
+    +validarClaves(claves : List<CandidatoClaveDTO>) : List<String>
+    +generarCuestionarios(claves : List<CandidatoClaveDTO>, evaluacion : Evaluacion)
+    +exportarClavesExcel(claves : List<CandidatoClaveDTO>, carpeta : String, nombrePuesto : String) : ArchivoDTO
+  }
+  class GestorFactores <<control>> {
+    +buscarFactores(codigoCompetencia : String, nombre : String) : List<FactorDTO>
+    +validarOrden(codigoCompetencia : String, orden : int) : boolean
+    +obtenerOrdenesOcupados(codigoCompetencia : String) : List<Integer>
+    +altaFactor(datos : FactorDetalleDTO) : List<String>
+  }
+  class GestorPlantillasRespuesta <<control>> {
+    +buscarPlantillas(nombre : String) : List<PlantillaRespuestaDTO>
+    +obtenerPlantilla(idPlantilla : int) : PlantillaRespuestaDetalleDTO
+    +altaPlantilla(datos : PlantillaRespuestaDetalleDTO) : List<String>
+    -validarDatos(datos : PlantillaRespuestaDetalleDTO, errores : List<String>)
+    -validarItems(items : List<ItemPlantillaDTO>, errores : List<String>)
+  }
+  class GestorPreguntas <<control>> {
+    +buscarPreguntas(filtros : FiltroPreguntaDTO) : List<PreguntaDTO>
+    +obtenerCompetencias() : List<CompetenciaDTO>
+    +obtenerFactores(codigoCompetencia : String) : List<FactorDTO>
+    +altaPregunta(datos : PreguntaDetalleDTO) : List<String>
+    +obtenerPregunta(codigo : String) : PreguntaDetalleDTO
+    +modificarPregunta(datos : PreguntaDetalleDTO) : List<String>
+    +bajaPregunta(codigo : String, consultor : Consultor) : String
+    -validarDatosModificables(datos : PreguntaDetalleDTO) : List<String>
+    +existePregunta(codigoCompetencia : String, codigoFactor : String, nombre : String, enunciado : String) : boolean
+    -validarDatos(datos : PreguntaDetalleDTO) : List<String>
+    +validarPonderaciones(opciones : List<PonderacionOpcionDTO>) : boolean
+  }
+  class GestorPuestos <<control>> {
+    +buscarPuestos(codigo : String, nombre : String, empresa : String) : List<PuestoDTO>
+    +altaPuesto(datos : PuestoDetalleDTO) : List<String>
+    +existeCodigoNombre(codigo : String, nombre : String) : boolean
+    +validarPuestoEnUso(codigo : String) : boolean
+    -validarDatos(datos : PuestoDetalleDTO) : List<String>
+    -validarCompetencias(pedidas : List<CompetenciaRequeridaDTO>, encontradas : List<Competencia>) : List<String>
+  }
+  class GestorReportes <<control>> {
+    +buscarPuestos(codigo : String, nombre : String, empresa : String) : List<PuestoOrdenMeritoDTO>
+    +obtenerEvaluaciones(codigoPuesto : String) : List<EvaluacionDTO>
+    +generarOrdenMerito(codigoPuesto : String, evaluaciones : List<Integer>) : List<OrdenMeritoDTO>
+    +imprimirOrdenMerito(ordenMerito : List<OrdenMeritoDTO>, codigoPuesto : String, evaluaciones : List<Integer>, consultor : Consultor) : ArchivoDTO
+  }
+}
+package "DTO" {
+  class ArchivoDTO <<DTO>> {
+    -nombre : String
+    -contenido : byte[]
+  }
+  class BloqueRespondidoDTO <<DTO>> {
+    -idCuestionario : int
+    -nroBloque : int
+    -respuestas : List<RespuestaSeleccionadaDTO>
+  }
+  class CandidatoClaveDTO <<DTO>> {
+    -nroCandidato : int
+    -apellido : String
+    -nombre : String
+    -tipoDocumento : String
+    -nroDocumento : String
+    -clave : String
+  }
+  class CandidatoCuestionarioDTO <<DTO>> {
+    -nombreCandidato : String
+    -idCuestionario : int
+    -estado : String
+    -tiempoRestante : int
+    -instrucciones : String
+  }
+  class CandidatoGestionDTO <<DTO>> {
+    -nroCandidato : int
+    -apellido : String
+    -nombre : String
+    -tipoDocumento : String
+    -nroDocumento : String
+  }
+  class CompetenciaDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+  }
+  class CompetenciaDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+  }
+  class CompetenciaEvaluableDTO <<DTO>> {
+    -nombreCompetencia : String
+    -ponderacionMinima : double
+    -evaluable : boolean
+  }
+  class CompetenciaRequeridaDTO <<DTO>> {
+    -codigoCompetencia : String
+    -nombreCompetencia : String
+    -ponderacionMinima : Double
+  }
+  class ConfiguracionDTO <<DTO>> {
+    -candidatosPorPagina : int
+  }
+  class ConsultorAutenticadoDTO <<DTO>> {
+    -nombreUsuario : String
+    -token : String
+  }
+  class CredencialesCandidatoDTO <<DTO>> {
+    -tipoDocumento : String
+    -nroDocumento : String
+    -clave : String
+  }
+  class CredencialesConsultorDTO <<DTO>> {
+    -usuario : String
+    -contrasena : String
+  }
+  class CuestionarioAsignadoDTO <<DTO>> {
+    -idCuestionario : int
+    -token : String
+  }
+  class CuestionarioWizardDTO <<DTO>> {
+    -idCuestionario : int
+    -nroBloqueActual : int
+    -cantidadBloquesTotales : int
+    -preguntas : List<PreguntaCuestionarioDTO>
+  }
+  class EstadisticaImportacionDTO <<DTO>> {
+    -candidatosCreados : int
+    -candidatosActualizados : int
+    -candidatosEliminados : int
+  }
+  class EvaluacionDTO <<DTO>> {
+    -idEvaluacion : int
+    -fechaCreacion : DateTime
+  }
+  class FactorDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -nombreCompetencia : String
+  }
+  class FactorDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -codigoCompetencia : String
+    -nroOrden : Integer
+  }
+  class FiltroPreguntaDTO <<DTO>> {
+    -codigoCompetencia : String
+    -codigoFactor : String
+    -nombre : String
+  }
+  class InformeDTO <<DTO>> {
+    -titulo : String
+    -subtitulo : String
+    -numero : String
+    -fechaEmision : String
+    -datos : List<ParDTO>
+    -secciones : List<SeccionInformeDTO>
+    -resumen : List<ParDTO>
+    -firmante : String
+    -pie : String
+  }
+  class ItemOpcionRespuestaDTO <<DTO>> {
+    -idOpcion : int
+    -orden : int
+    -descripcion : String
+  }
+  class ItemPlantillaDTO <<DTO>> {
+    -orden : int
+    -descripcion : String
+  }
+  class OrdenMeritoDTO <<DTO>> {
+    -tipoDocumento : String
+    -nroDocumento : String
+    -apellido : String
+    -nombre : String
+    -puntajeObtenido : Float
+    -estadoCuestionario : String
+    -fechaCreacion : DateTime
+    -fechaInicio : DateTime
+    -fechaFin : DateTime
+    -ultimoIngreso : DateTime
+    -cantidadAccesos : int
+    -apto : boolean
+  }
+  class ParDTO <<DTO>> {
+    -etiqueta : String
+    -valor : String
+  }
+  class PlantillaRespuestaDTO <<DTO>> {
+    -idPlantilla : int
+    -nombre : String
+    -descripcion : String
+  }
+  class PlantillaRespuestaDetalleDTO <<DTO>> {
+    -idPlantilla : int
+    -nombre : String
+    -descripcion : String
+    -items : List<ItemPlantillaDTO>
+  }
+  class PonderacionOpcionDTO <<DTO>> {
+    -orden : int
+    -descripcion : String
+    -ponderacion : Double
+  }
+  class PreguntaCuestionarioDTO <<DTO>> {
+    -idPreguntaCuestionario : int
+    -enunciado : String
+    -opciones : List<ItemOpcionRespuestaDTO>
+  }
+  class PreguntaDTO <<DTO>> {
+    -codigo : String
+    -nombreCompetencia : String
+    -nombreFactor : String
+    -nombrePregunta : String
+  }
+  class PreguntaDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombrePregunta : String
+    -enunciado : String
+    -descripcion : String
+    -codigoCompetencia : String
+    -codigoFactor : String
+    -opciones : List<PonderacionOpcionDTO>
+  }
+  class PuestoDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -empresa : String
+  }
+  class PuestoDetalleDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -empresa : String
+    -competencias : List<CompetenciaRequeridaDTO>
+  }
+  class PuestoOrdenMeritoDTO <<DTO>> {
+    -codigo : String
+    -nombre : String
+    -empresa : String
+    -candidatos : int
+    -evaluacionesCompletas : int
+  }
+  class RespuestaSeleccionadaDTO <<DTO>> {
+    -idPreguntaCuestionario : int
+    -idItemOpcionElegido : int
+  }
+  class SeccionInformeDTO <<DTO>> {
+    -titulo : String
+    -aclaracion : String
+    -encabezados : List<String>
+    -filas : List<List<String>>
+  }
+}
+package "Dominio" {
+  class BloquePreguntas <<entity>> {
+    -nroBloque : int
+    -respondido : boolean
+    -preguntas : List<PreguntaCuestionario>
+    +BloquePreguntas(nroBloque : int)
+    +agregarPregunta(pregunta : PreguntaCuestionario)
+  }
+  class Candidato <<entity>> {
+    -nroCandidato : int
+    -apellido : String
+    -nombre : String
+    -tipoDocumento : TipoDocumento
+    -nroDocumento : String
+    -fechaNacimiento : Date
+    -genero : char
+    -nacionalidad : String
+    -email : String
+    -escolaridad : String
+    -eliminado : boolean
+  }
+  class Competencia <<entity>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -tipo : TipoCompetencia
+    -eliminado : boolean
+    -factores : List<Factor>
+    +Competencia(codigo : String, nombre : String)
+    +agregarFactor(factor : Factor)
+  }
+  class CompetenciaRequerida <<entity>> {
+    -competencia : Competencia
+    -ponderacionMinima : double
+    +CompetenciaRequerida(competencia : Competencia, ponderacionMinima : double)
+  }
+  class Consultor <<entity>> {
+    -nombreUsuario : String
+    +Consultor(nombreUsuario : String)
+  }
+  class Cuestionario <<entity>> {
+    -idCuestionario : int
+    -clave : String
+    -fechaHoraCreacion : DateTime
+    -fechaHoraComienzo : DateTime
+    -fechaHoraFin : DateTime
+    -ultimoIngreso : DateTime
+    -cantidadAccesos : int
+    -tiempoMaximo : int
+    -plazoActivo : int
+    -maxAccesos : int
+    -candidato : Candidato
+    -evaluacion : Evaluacion
+    -estado : IEstadoCuestionario
+    -estrategiaCalculo : EstrategiaCalculoPuntaje
+    -bloques : List<BloquePreguntas>
+    -resultados : List<ResultadoCompetencia>
+    +Cuestionario(candidato : Candidato, clave : String, estado : IEstadoCuestionario)
+    +ingresar(tamBloque : int)
+    +responderBloque(nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar()
+    +verificarVencimiento()
+    +obtenerEstado() : String
+    +setEstado(nuevo : IEstadoCuestionario)
+    +registrarAcceso()
+    +verificarAccesos() : boolean
+    +estaActivo() : boolean
+    +armarBloques(modelo : List<PreguntaEvaluacion>, tamBloque : int)
+    +buscarBloque(nroBloque : int) : BloquePreguntas
+    +primerBloqueSinResponder() : BloquePreguntas
+    +todosLosBloquesRespondidos() : boolean
+    +calcularPuntaje()
+    +obtenerPuntajeTotal() : float
+    +cumpleMinimos(competenciasRequeridas : List<CompetenciaRequerida>) : boolean
+  }
+  enum EstadoCuestionario {
+    ACTIVO
+    EN_PROCESO
+    COMPLETO
+    INCOMPLETO
+    SIN_CONTESTAR
+  }
+  class Evaluacion <<entity>> {
+    -idEvaluacion : int
+    -fechaCreacion : DateTime
+    -puesto : Puesto
+    -consultor : Consultor
+    -modelo : List<PreguntaEvaluacion>
+    -cuestionarios : List<Cuestionario>
+    +Evaluacion(puesto : Puesto, consultor : Consultor)
+    +definirModelo(preguntas : List<Pregunta>)
+    +obtenerModelo() : List<PreguntaEvaluacion>
+    +agregarCuestionario(c : Cuestionario)
+  }
+  class FabricaFactor <<factory>> {
+    {static} +crear(codigo : String, nombre : String, descripcion : String, nroOrden : int, competencia : Competencia) : Factor
+  }
+  class Factor <<entity>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -nroOrden : int
+    -eliminado : boolean
+    -competencia : Competencia
+    -preguntas : List<Pregunta>
+    +Factor(codigo : String, nombre : String)
+    +tieneMinimoPreguntas() : boolean
+    +obtenerPreguntasActivas() : List<Pregunta>
+    +agregarPregunta(pregunta : Pregunta)
+  }
+  class ItemPlantilla <<entity>> {
+    -ordenVisualizacion : int
+    -descripcion : String
+    +ItemPlantilla(ordenVisualizacion : int, descripcion : String)
+  }
+  class OpcionEvaluacion <<entity>> {
+    -idOpcionEvaluacion : int
+    -ordenVisualizacion : int
+    -descripcion : String
+    -ponderacion : double
+    +OpcionEvaluacion(ordenVisualizacion : int, descripcion : String, ponderacion : double)
+  }
+  class OpcionRespuesta <<entity>> {
+    -ordenVisualizacion : int
+    -descripcion : String
+    -ponderacion : double
+    +OpcionRespuesta(ordenVisualizacion : int, descripcion : String, ponderacion : double)
+  }
+  class PlantillaRespuesta <<entity>> {
+    -idPlantilla : int
+    -nombre : String
+    -descripcion : String
+    -eliminado : boolean
+    -items : List<ItemPlantilla>
+    +PlantillaRespuesta(nombre : String, descripcion : String)
+    +agregarItem(orden : int, descripcion : String)
+    +obtenerItems() : List<ItemPlantilla>
+  }
+  class Pregunta <<entity>> {
+    -codigo : String
+    -nombre : String
+    -enunciado : String
+    -descripcion : String
+    -eliminado : boolean
+    -factor : Factor
+    -opciones : List<OpcionRespuesta>
+    +Pregunta(nombre : String, enunciado : String, descripcion : String, factor : Factor)
+    +agregarOpcion(orden : int, descripcion : String, ponderacion : double)
+  }
+  class PreguntaCuestionario <<entity>> {
+    -idPreguntaCuestionario : int
+    -preguntaEvaluacion : PreguntaEvaluacion
+    -ordenPresentacion : int
+    -opcionElegida : OpcionEvaluacion
+    -fechaHoraRespuesta : DateTime
+    -descripcionOpcionElegida : String
+    -ponderacionObtenida : Double
+    +PreguntaCuestionario(preguntaEvaluacion : PreguntaEvaluacion, ordenPresentacion : int)
+    +responder(opcion : OpcionEvaluacion)
+    +estaRespondida() : boolean
+  }
+  class PreguntaEvaluacion <<entity>> {
+    -idPreguntaEvaluacion : int
+    -enunciado : String
+    -original : Pregunta
+    -opciones : List<OpcionEvaluacion>
+    +PreguntaEvaluacion(original : Pregunta)
+  }
+  class Puesto <<entity>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -empresa : String
+    -eliminado : boolean
+    -competenciasRequeridas : List<CompetenciaRequerida>
+    +agregarCompetenciaRequerida(competencia : Competencia, ponderacionMinima : double)
+  }
+  class RegistroAuditoria <<entity>> {
+    -idRegistro : int
+    -accion : String
+    -fechaHora : DateTime
+    -entidadAfectada : String
+    -consultor : Consultor
+    +RegistroAuditoria(accion : String, fechaHora : DateTime, entidadAfectada : String, consultor : Consultor)
+  }
+  class ResultadoCompetencia <<entity>> {
+    -idResultadoCompetencia : int
+    -competencia : Competencia
+    -totalCompetencia : double
+    -resultadosFactor : List<ResultadoFactor>
+    +ResultadoCompetencia(competencia : Competencia)
+    +agregarResultadoFactor(resultado : ResultadoFactor)
+  }
+  class ResultadoFactor <<entity>> {
+    -idResultadoFactor : int
+    -factor : Factor
+    -totalFactor : double
+    +ResultadoFactor(factor : Factor, totalFactor : double)
+  }
+  enum TipoCompetencia {
+    TECNICA
+    ACTITUDINAL
+  }
+  enum TipoDocumento {
+    DNI
+    LE
+    LC
+    PP
+  }
+}
+package "Patrón State" as estado {
+  class EstadoActivo <<state>> {
+    {static} -instancia : EstadoActivo
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoCompleto <<state>> {
+    {static} -instancia : EstadoCompleto
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoEnProceso <<state>> {
+    {static} -instancia : EstadoEnProceso
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoIncompleto <<state>> {
+    {static} -instancia : EstadoIncompleto
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoSinContestar <<state>> {
+    {static} -instancia : EstadoSinContestar
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  interface IEstadoCuestionario <<interface>> {
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+}
+package "Patrón Strategy y Factory" as calculo {
+  class CalculoPromedioFijo <<strategy>> {
+    +nombre() : String
+    +calcularTotalFactor(sumaPonderaciones : double, cantidadPreguntas : int) : double
+    +calcularTotalCompetencia(totalesFactor : Collection<Double>) : double
+  }
+  class CalculoPromedioPreguntas <<strategy>> {
+    +nombre() : String
+    +calcularTotalFactor(sumaPonderaciones : double, cantidadPreguntas : int) : double
+    +calcularTotalCompetencia(totalesFactor : Collection<Double>) : double
+  }
+  interface EstrategiaCalculoPuntaje <<interface>> {
+    +nombre() : String
+    +calcularTotalFactor(sumaPonderaciones : double, cantidadPreguntas : int) : double
+    +calcularTotalCompetencia(totalesFactor : Collection<Double>) : double
+  }
+  class FabricaEstrategiaCalculo <<factory>> {
+    {static} +porDefecto() : EstrategiaCalculoPuntaje
+    {static} +crear(nombre : String) : EstrategiaCalculoPuntaje
+  }
+}
+package "Persistencia (dao)" {
+  interface CandidatoDAO <<interface>> {
+    +importar(candidatos : List<Candidato>) : ResultadoImportacion
+    +buscarPorNroCandidato(nroCandidato : int) : Candidato
+    +buscarPorTipoYNroDocumento(tipo : TipoDocumento, nroDocumento : String) : Candidato
+    +buscarPorCriterios(apellido : String, nombre : String, nroCandidato : Integer) : List<Candidato>
+    +guardar(candidato : Candidato)
+  }
+  interface CompetenciaDAO <<interface>> {
+    +guardar(competencia : Competencia)
+    +actualizar(competencia : Competencia)
+    +eliminar(codigo : String)
+    +buscarPorCodigo(codigo : String) : Competencia
+    +buscarPorNombre(nombre : String) : List<Competencia>
+    +buscarTodas() : List<Competencia>
+    +existeCodigoONombre(codigo : String, nombre : String) : boolean
+    +estaEnUso(codigo : String) : boolean
+  }
+  interface ConsultorDAO <<interface>> {
+    +buscarPorNombreUsuario(nombreUsuario : String) : Consultor
+    +buscarOCrear(nombreUsuario : String) : Consultor
+  }
+  interface CuestionarioDAO <<interface>> {
+    +guardar(cuestionario : Cuestionario)
+    +actualizar(cuestionario : Cuestionario)
+    +buscarPorId(idCuestionario : int) : Cuestionario
+    +buscarPorCandidato(candidato : Candidato) : List<Cuestionario>
+    +buscarActivoOEnProceso(candidato : Candidato) : Cuestionario
+    +buscarPorEvaluacion(evaluacion : Evaluacion) : List<Cuestionario>
+    +buscarVencidos() : List<Cuestionario>
+  }
+  interface EvaluacionDAO <<interface>> {
+    +guardar(evaluacion : Evaluacion)
+    +buscarPorPuesto(puesto : Puesto) : List<Evaluacion>
+  }
+  interface FactorDAO <<interface>> {
+    +guardar(factor : Factor)
+    +actualizar(factor : Factor)
+    +eliminar(codigo : String)
+    +buscarPorCodigo(codigo : String) : Factor
+    +buscarPorFiltros(codigoCompetencia : String, nombre : String) : List<Factor>
+    +buscarPorCompetencia(codigoCompetencia : String) : List<Factor>
+    +existeCodigo(codigo : String) : boolean
+    +existeNombre(nombre : String) : boolean
+    +buscarOrdenesOcupados(codigoCompetencia : String) : List<Integer>
+    +existeOrdenEnCompetencia(codigoCompetencia : String, orden : int) : boolean
+  }
+  interface IConfiguracionDAO <<interface>> {
+    +obtenerInstrucciones() : String
+    +obtenerParametro(clave : String) : Object
+    +obtenerCantidadPreguntasPorBloque() : int
+    +obtenerEstrategiaCalculo() : String
+  }
+  interface PlantillaRespuestaDAO <<interface>> {
+    +guardar(plantilla : PlantillaRespuesta)
+    +actualizar(plantilla : PlantillaRespuesta)
+    +buscarPorId(idPlantilla : int) : PlantillaRespuesta
+    +buscarPorFiltro(nombre : String) : List<PlantillaRespuesta>
+    +existeNombre(nombre : String, idPlantilla : int) : boolean
+  }
+  interface PreguntaDAO <<interface>> {
+    +guardar(pregunta : Pregunta)
+    +actualizar(pregunta : Pregunta)
+    +eliminar(codigo : String)
+    +buscarPorCodigo(codigo : String) : Pregunta
+    +buscarPorFiltros(codigoCompetencia : String, codigoFactor : String, nombre : String) : List<Pregunta>
+    +existePregunta(codigoCompetencia : String, codigoFactor : String, nombre : String, enunciado : String) : boolean
+    +existeOtraPregunta(codigoCompetencia : String, codigoFactor : String, nombre : String, enunciado : String, codigoExcluida : String) : boolean
+  }
+  interface PuestoDAO <<interface>> {
+    +guardar(puesto : Puesto)
+    +actualizar(puesto : Puesto)
+    +eliminar(codigo : String)
+    +buscarPorCodigo(codigo : String) : Puesto
+    +buscarPorFiltros(codigo : String, nombre : String, empresa : String) : List<Puesto>
+    +existeCodigoONombre(codigo : String, nombre : String) : boolean
+    +estaEnUso(codigo : String) : boolean
+  }
+  interface RegistroAuditoriaDAO <<interface>> {
+    +guardar(registro : RegistroAuditoria)
+  }
+}
+package "Externo (adaptadores)" {
+  class AdaptadorCsvCandidatos <<adapter>>
+  IImportadorCandidatos <|.. AdaptadorCsvCandidatos
+  class AdaptadorExcel <<adapter>>
+  IExportadorExcel <|.. AdaptadorExcel
+  class AdaptadorImpresora <<adapter>>
+  IImpresora <|.. AdaptadorImpresora
+  class AdaptadorLDAP <<adapter>>
+  ILDAP <|.. AdaptadorLDAP
+  interface IExportadorExcel <<interface>> {
+    +exportar(datos : List<List<String>>, ruta : String)
+  }
+  interface IImportadorCandidatos <<interface>> {
+    +leer(archivo : InputStream) : List<Candidato>
+  }
+  interface IImpresora <<interface>> {
+    +imprimir(reporte : InformeDTO, ruta : String)
+  }
+  interface ILDAP <<interface>> {
+    +validarCredenciales(usuario : String, contrasena : String) : boolean
+  }
+}
+package "Sesión (config)" {
+  class InterceptorSesion {
+    +preHandle(request : HttpServletRequest, response : HttpServletResponse, handler : Object) : boolean
+  }
+  class RegistroSesiones {
+    +abrirSesionConsultor(nombreUsuario : String) : String
+    +abrirSesionCandidato(idCuestionario : int) : String
+    +buscar(token : String) : Optional<Sesion>
+    +cerrar(token : String)
+  }
+}
+AuthController --> GestorAutenticacion
+CandidatoController --> GestorCandidatos
+CompetenciaController --> GestorCompetencias
+ConfiguracionController --> GestorConfiguracion
+CuestionarioController --> GestorCuestionarios
+EvaluacionController --> GestorEvaluaciones
+FactorController --> GestorFactores
+PlantillaController --> GestorPlantillasRespuesta
+PreguntaController --> GestorPreguntas
+PuestoController --> GestorPuestos
+ReporteController --> GestorReportes
+UsuarioActual --> GestorAutenticacion
+GestorAuditoria --> RegistroAuditoriaDAO
+GestorAutenticacion --> CandidatoDAO
+GestorAutenticacion --> ConsultorDAO
+GestorAutenticacion --> CuestionarioDAO
+GestorAutenticacion --> ILDAP
+GestorAutenticacion --> RegistroSesiones
+GestorCandidatos --> CandidatoDAO
+GestorCandidatos --> IImportadorCandidatos
+GestorCompetencias --> CompetenciaDAO
+GestorConfiguracion --> IConfiguracionDAO
+GestorCuestionarios --> CuestionarioDAO
+GestorCuestionarios --> IConfiguracionDAO
+GestorEvaluaciones --> CandidatoDAO
+GestorEvaluaciones --> CuestionarioDAO
+GestorEvaluaciones --> EvaluacionDAO
+GestorEvaluaciones --> FactorDAO
+GestorEvaluaciones --> IConfiguracionDAO
+GestorEvaluaciones --> IExportadorExcel
+GestorEvaluaciones --> PuestoDAO
+GestorFactores --> CompetenciaDAO
+GestorFactores --> FactorDAO
+GestorPlantillasRespuesta --> PlantillaRespuestaDAO
+GestorPreguntas --> CompetenciaDAO
+GestorPreguntas --> FactorDAO
+GestorPreguntas --> GestorAuditoria
+GestorPreguntas --> PreguntaDAO
+GestorPuestos --> CompetenciaDAO
+GestorPuestos --> PuestoDAO
+GestorReportes --> CuestionarioDAO
+GestorReportes --> EvaluacionDAO
+GestorReportes --> IImpresora
+GestorReportes --> PuestoDAO
+GestorAutenticacion ..> ConsultorAutenticadoDTO
+GestorAutenticacion ..> CredencialesCandidatoDTO
+GestorAutenticacion ..> CredencialesConsultorDTO
+GestorAutenticacion ..> CuestionarioAsignadoDTO
+GestorCandidatos ..> CandidatoGestionDTO
+GestorCandidatos ..> EstadisticaImportacionDTO
+GestorCompetencias ..> CompetenciaDTO
+GestorCompetencias ..> CompetenciaDetalleDTO
+GestorConfiguracion ..> ConfiguracionDTO
+GestorCuestionarios ..> BloqueRespondidoDTO
+GestorCuestionarios ..> CandidatoCuestionarioDTO
+GestorCuestionarios ..> CuestionarioWizardDTO
+GestorEvaluaciones ..> ArchivoDTO
+GestorEvaluaciones ..> CandidatoClaveDTO
+GestorEvaluaciones ..> CandidatoGestionDTO
+GestorEvaluaciones ..> CompetenciaEvaluableDTO
+GestorFactores ..> FactorDTO
+GestorFactores ..> FactorDetalleDTO
+GestorPlantillasRespuesta ..> PlantillaRespuestaDTO
+GestorPlantillasRespuesta ..> PlantillaRespuestaDetalleDTO
+GestorPreguntas ..> CompetenciaDTO
+GestorPreguntas ..> FactorDTO
+GestorPreguntas ..> FiltroPreguntaDTO
+GestorPreguntas ..> PonderacionOpcionDTO
+GestorPreguntas ..> PreguntaDTO
+GestorPreguntas ..> PreguntaDetalleDTO
+GestorPuestos ..> PuestoDTO
+GestorPuestos ..> PuestoDetalleDTO
+GestorReportes ..> ArchivoDTO
+GestorReportes ..> EvaluacionDTO
+GestorReportes ..> OrdenMeritoDTO
+GestorReportes ..> PuestoOrdenMeritoDTO
+BloqueRespondidoDTO "1" *-- "*" RespuestaSeleccionadaDTO
+CuestionarioWizardDTO "1" *-- "*" PreguntaCuestionarioDTO
+InformeDTO "1" *-- "*" ParDTO
+InformeDTO "1" *-- "*" SeccionInformeDTO
+InformeDTO "1" *-- "*" ParDTO
+PlantillaRespuestaDetalleDTO "1" *-- "*" ItemPlantillaDTO
+PreguntaCuestionarioDTO "1" *-- "*" ItemOpcionRespuestaDTO
+PreguntaDetalleDTO "1" *-- "*" PonderacionOpcionDTO
+PuestoDetalleDTO "1" *-- "*" CompetenciaRequeridaDTO
+BloquePreguntas "1" *-- "*" PreguntaCuestionario : preguntas
+Competencia "1" *-- "*" Factor : factores
+CompetenciaRequerida --> "1" Competencia : competencia
+Cuestionario --> "1" Candidato : candidato
+Cuestionario --> "1" IEstadoCuestionario : estado
+Cuestionario --> "1" EstrategiaCalculoPuntaje : estrategiaCalculo
+Cuestionario "1" *-- "*" BloquePreguntas : bloques
+Cuestionario "1" *-- "*" ResultadoCompetencia : resultados
+Evaluacion --> "1" Puesto : puesto
+Evaluacion --> "1" Consultor : consultor
+Evaluacion "1" *-- "*" PreguntaEvaluacion : modelo
+Evaluacion "1" *-- "*" Cuestionario : cuestionarios
+Factor "1" *-- "*" Pregunta : preguntas
+PlantillaRespuesta "1" *-- "*" ItemPlantilla : items
+Pregunta "1" *-- "*" OpcionRespuesta : opciones
+PreguntaCuestionario --> "1" PreguntaEvaluacion : preguntaEvaluacion
+PreguntaCuestionario --> "1" OpcionEvaluacion : opcionElegida
+PreguntaEvaluacion --> "1" Pregunta : original
+PreguntaEvaluacion "1" *-- "*" OpcionEvaluacion : opciones
+Puesto "1" *-- "*" CompetenciaRequerida : competenciasRequeridas
+RegistroAuditoria --> "1" Consultor : consultor
+ResultadoCompetencia --> "1" Competencia : competencia
+ResultadoCompetencia "1" *-- "*" ResultadoFactor : resultadosFactor
+ResultadoFactor --> "1" Factor : factor
+IEstadoCuestionario <|.. EstadoActivo
+IEstadoCuestionario <|.. EstadoCompleto
+IEstadoCuestionario <|.. EstadoEnProceso
+IEstadoCuestionario <|.. EstadoIncompleto
+IEstadoCuestionario <|.. EstadoSinContestar
+EstrategiaCalculoPuntaje <|.. CalculoPromedioFijo
+EstrategiaCalculoPuntaje <|.. CalculoPromedioPreguntas
+@enduml

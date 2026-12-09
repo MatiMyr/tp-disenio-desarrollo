@@ -1,0 +1,339 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+title DC_3 - Dominio
+package "Dominio" {
+  class BloquePreguntas <<entity>> {
+    -nroBloque : int
+    -respondido : boolean
+    -preguntas : List<PreguntaCuestionario>
+    +BloquePreguntas(nroBloque : int)
+    +agregarPregunta(pregunta : PreguntaCuestionario)
+  }
+  class Candidato <<entity>> {
+    -nroCandidato : int
+    -apellido : String
+    -nombre : String
+    -tipoDocumento : TipoDocumento
+    -nroDocumento : String
+    -fechaNacimiento : Date
+    -genero : char
+    -nacionalidad : String
+    -email : String
+    -escolaridad : String
+    -eliminado : boolean
+  }
+  class Competencia <<entity>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -tipo : TipoCompetencia
+    -eliminado : boolean
+    -factores : List<Factor>
+    +Competencia(codigo : String, nombre : String)
+    +agregarFactor(factor : Factor)
+  }
+  class CompetenciaRequerida <<entity>> {
+    -competencia : Competencia
+    -ponderacionMinima : double
+    +CompetenciaRequerida(competencia : Competencia, ponderacionMinima : double)
+  }
+  class Consultor <<entity>> {
+    -nombreUsuario : String
+    +Consultor(nombreUsuario : String)
+  }
+  class Cuestionario <<entity>> {
+    -idCuestionario : int
+    -clave : String
+    -fechaHoraCreacion : DateTime
+    -fechaHoraComienzo : DateTime
+    -fechaHoraFin : DateTime
+    -ultimoIngreso : DateTime
+    -cantidadAccesos : int
+    -tiempoMaximo : int
+    -plazoActivo : int
+    -maxAccesos : int
+    -candidato : Candidato
+    -evaluacion : Evaluacion
+    -estado : IEstadoCuestionario
+    -estrategiaCalculo : EstrategiaCalculoPuntaje
+    -bloques : List<BloquePreguntas>
+    -resultados : List<ResultadoCompetencia>
+    +Cuestionario(candidato : Candidato, clave : String, estado : IEstadoCuestionario)
+    +ingresar(tamBloque : int)
+    +responderBloque(nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar()
+    +verificarVencimiento()
+    +obtenerEstado() : String
+    +setEstado(nuevo : IEstadoCuestionario)
+    +registrarAcceso()
+    +verificarAccesos() : boolean
+    +estaActivo() : boolean
+    +armarBloques(modelo : List<PreguntaEvaluacion>, tamBloque : int)
+    +buscarBloque(nroBloque : int) : BloquePreguntas
+    +primerBloqueSinResponder() : BloquePreguntas
+    +todosLosBloquesRespondidos() : boolean
+    +calcularPuntaje()
+    +obtenerPuntajeTotal() : float
+    +cumpleMinimos(competenciasRequeridas : List<CompetenciaRequerida>) : boolean
+  }
+  enum EstadoCuestionario {
+    ACTIVO
+    EN_PROCESO
+    COMPLETO
+    INCOMPLETO
+    SIN_CONTESTAR
+  }
+  class Evaluacion <<entity>> {
+    -idEvaluacion : int
+    -fechaCreacion : DateTime
+    -puesto : Puesto
+    -consultor : Consultor
+    -modelo : List<PreguntaEvaluacion>
+    -cuestionarios : List<Cuestionario>
+    +Evaluacion(puesto : Puesto, consultor : Consultor)
+    +definirModelo(preguntas : List<Pregunta>)
+    +obtenerModelo() : List<PreguntaEvaluacion>
+    +agregarCuestionario(c : Cuestionario)
+  }
+  class FabricaFactor <<factory>> {
+    {static} +crear(codigo : String, nombre : String, descripcion : String, nroOrden : int, competencia : Competencia) : Factor
+  }
+  class Factor <<entity>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -nroOrden : int
+    -eliminado : boolean
+    -competencia : Competencia
+    -preguntas : List<Pregunta>
+    +Factor(codigo : String, nombre : String)
+    +tieneMinimoPreguntas() : boolean
+    +obtenerPreguntasActivas() : List<Pregunta>
+    +agregarPregunta(pregunta : Pregunta)
+  }
+  class ItemPlantilla <<entity>> {
+    -ordenVisualizacion : int
+    -descripcion : String
+    +ItemPlantilla(ordenVisualizacion : int, descripcion : String)
+  }
+  class OpcionEvaluacion <<entity>> {
+    -idOpcionEvaluacion : int
+    -ordenVisualizacion : int
+    -descripcion : String
+    -ponderacion : double
+    +OpcionEvaluacion(ordenVisualizacion : int, descripcion : String, ponderacion : double)
+  }
+  class OpcionRespuesta <<entity>> {
+    -ordenVisualizacion : int
+    -descripcion : String
+    -ponderacion : double
+    +OpcionRespuesta(ordenVisualizacion : int, descripcion : String, ponderacion : double)
+  }
+  class PlantillaRespuesta <<entity>> {
+    -idPlantilla : int
+    -nombre : String
+    -descripcion : String
+    -eliminado : boolean
+    -items : List<ItemPlantilla>
+    +PlantillaRespuesta(nombre : String, descripcion : String)
+    +agregarItem(orden : int, descripcion : String)
+    +obtenerItems() : List<ItemPlantilla>
+  }
+  class Pregunta <<entity>> {
+    -codigo : String
+    -nombre : String
+    -enunciado : String
+    -descripcion : String
+    -eliminado : boolean
+    -factor : Factor
+    -opciones : List<OpcionRespuesta>
+    +Pregunta(nombre : String, enunciado : String, descripcion : String, factor : Factor)
+    +agregarOpcion(orden : int, descripcion : String, ponderacion : double)
+  }
+  class PreguntaCuestionario <<entity>> {
+    -idPreguntaCuestionario : int
+    -preguntaEvaluacion : PreguntaEvaluacion
+    -ordenPresentacion : int
+    -opcionElegida : OpcionEvaluacion
+    -fechaHoraRespuesta : DateTime
+    -descripcionOpcionElegida : String
+    -ponderacionObtenida : Double
+    +PreguntaCuestionario(preguntaEvaluacion : PreguntaEvaluacion, ordenPresentacion : int)
+    +responder(opcion : OpcionEvaluacion)
+    +estaRespondida() : boolean
+  }
+  class PreguntaEvaluacion <<entity>> {
+    -idPreguntaEvaluacion : int
+    -enunciado : String
+    -original : Pregunta
+    -opciones : List<OpcionEvaluacion>
+    +PreguntaEvaluacion(original : Pregunta)
+  }
+  class Puesto <<entity>> {
+    -codigo : String
+    -nombre : String
+    -descripcion : String
+    -empresa : String
+    -eliminado : boolean
+    -competenciasRequeridas : List<CompetenciaRequerida>
+    +agregarCompetenciaRequerida(competencia : Competencia, ponderacionMinima : double)
+  }
+  class RegistroAuditoria <<entity>> {
+    -idRegistro : int
+    -accion : String
+    -fechaHora : DateTime
+    -entidadAfectada : String
+    -consultor : Consultor
+    +RegistroAuditoria(accion : String, fechaHora : DateTime, entidadAfectada : String, consultor : Consultor)
+  }
+  class ResultadoCompetencia <<entity>> {
+    -idResultadoCompetencia : int
+    -competencia : Competencia
+    -totalCompetencia : double
+    -resultadosFactor : List<ResultadoFactor>
+    +ResultadoCompetencia(competencia : Competencia)
+    +agregarResultadoFactor(resultado : ResultadoFactor)
+  }
+  class ResultadoFactor <<entity>> {
+    -idResultadoFactor : int
+    -factor : Factor
+    -totalFactor : double
+    +ResultadoFactor(factor : Factor, totalFactor : double)
+  }
+  enum TipoCompetencia {
+    TECNICA
+    ACTITUDINAL
+  }
+  enum TipoDocumento {
+    DNI
+    LE
+    LC
+    PP
+  }
+}
+package "Patrón State" as estado {
+  class EstadoActivo <<state>> {
+    {static} -instancia : EstadoActivo
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoCompleto <<state>> {
+    {static} -instancia : EstadoCompleto
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoEnProceso <<state>> {
+    {static} -instancia : EstadoEnProceso
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoIncompleto <<state>> {
+    {static} -instancia : EstadoIncompleto
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  class EstadoSinContestar <<state>> {
+    {static} -instancia : EstadoSinContestar
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+  interface IEstadoCuestionario <<interface>> {
+    +ingresar(c : Cuestionario, tamBloque : int)
+    +responderBloque(c : Cuestionario, nroBloque : int, respuestas : Map<Integer, Integer>)
+    +finalizar(c : Cuestionario)
+    +verificarVencimiento(c : Cuestionario)
+    +obtenerEstado() : String
+  }
+}
+package "Patrón Strategy y Factory" as calculo {
+  class CalculoPromedioFijo <<strategy>> {
+    +nombre() : String
+    +calcularTotalFactor(sumaPonderaciones : double, cantidadPreguntas : int) : double
+    +calcularTotalCompetencia(totalesFactor : Collection<Double>) : double
+  }
+  class CalculoPromedioPreguntas <<strategy>> {
+    +nombre() : String
+    +calcularTotalFactor(sumaPonderaciones : double, cantidadPreguntas : int) : double
+    +calcularTotalCompetencia(totalesFactor : Collection<Double>) : double
+  }
+  interface EstrategiaCalculoPuntaje <<interface>> {
+    +nombre() : String
+    +calcularTotalFactor(sumaPonderaciones : double, cantidadPreguntas : int) : double
+    +calcularTotalCompetencia(totalesFactor : Collection<Double>) : double
+  }
+  class FabricaEstrategiaCalculo <<factory>> {
+    {static} +porDefecto() : EstrategiaCalculoPuntaje
+    {static} +crear(nombre : String) : EstrategiaCalculoPuntaje
+  }
+}
+BloquePreguntas "1" *-- "*" PreguntaCuestionario : preguntas
+Competencia "1" *-- "*" Factor : factores
+CompetenciaRequerida --> "1" Competencia : competencia
+Cuestionario --> "1" Candidato : candidato
+Cuestionario --> "1" IEstadoCuestionario : estado
+Cuestionario --> "1" EstrategiaCalculoPuntaje : estrategiaCalculo
+Cuestionario "1" *-- "*" BloquePreguntas : bloques
+Cuestionario "1" *-- "*" ResultadoCompetencia : resultados
+Evaluacion --> "1" Puesto : puesto
+Evaluacion --> "1" Consultor : consultor
+Evaluacion "1" *-- "*" PreguntaEvaluacion : modelo
+Evaluacion "1" *-- "*" Cuestionario : cuestionarios
+FabricaFactor ..> Factor : <<create>>
+Factor "1" *-- "*" Pregunta : preguntas
+PlantillaRespuesta "1" *-- "*" ItemPlantilla : items
+Pregunta "1" *-- "*" OpcionRespuesta : opciones
+PreguntaCuestionario --> "1" PreguntaEvaluacion : preguntaEvaluacion
+PreguntaCuestionario --> "1" OpcionEvaluacion : opcionElegida
+PreguntaEvaluacion --> "1" Pregunta : original
+PreguntaEvaluacion "1" *-- "*" OpcionEvaluacion : opciones
+Puesto "1" *-- "*" CompetenciaRequerida : competenciasRequeridas
+RegistroAuditoria --> "1" Consultor : consultor
+ResultadoCompetencia --> "1" Competencia : competencia
+ResultadoCompetencia "1" *-- "*" ResultadoFactor : resultadosFactor
+ResultadoFactor --> "1" Factor : factor
+IEstadoCuestionario <|.. EstadoActivo
+IEstadoCuestionario <|.. EstadoCompleto
+IEstadoCuestionario <|.. EstadoEnProceso
+IEstadoCuestionario <|.. EstadoIncompleto
+IEstadoCuestionario <|.. EstadoSinContestar
+EstrategiaCalculoPuntaje <|.. CalculoPromedioFijo
+EstrategiaCalculoPuntaje <|.. CalculoPromedioPreguntas
+FabricaEstrategiaCalculo ..> EstrategiaCalculoPuntaje : <<create>>
+FabricaEstrategiaCalculo ..> EstrategiaCalculoPuntaje : <<create>>
+note right of IEstadoCuestionario
+  Patrón State: Cuestionario delega en su estado
+  actual. Cada estado es un Singleton (getInstancia).
+  EstadoCuestionario es el valor que se guarda en la base.
+end note
+note right of EstrategiaCalculoPuntaje
+  Patrón Strategy: el parámetro estrategia_calculo
+  (PROMEDIO_FIJO o PROMEDIO_PREGUNTAS) define con qué
+  estrategia calcula el puntaje cada Cuestionario.
+  FabricaEstrategiaCalculo la crea (patrón Factory).
+end note
+note bottom of Cuestionario
+  Un Candidato puede tener a lo sumo un Cuestionario ACTIVO
+  o EN_PROCESO a la vez (se valida en
+  GestorEvaluaciones.tieneCuestionarioActivo, CU025 paso 6.A).
+end note
+@enduml
