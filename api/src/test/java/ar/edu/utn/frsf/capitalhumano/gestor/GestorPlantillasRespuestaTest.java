@@ -182,7 +182,7 @@ class GestorPlantillasRespuestaTest {
     @Test
     void altaConItemSinDescripcionOMuyLargoInformaAmbosErrores() {
         PlantillaRespuestaDetalleDTO datos = new PlantillaRespuestaDetalleDTO(0, "A", "B",
-                List.of(new ItemPlantillaDTO(1, " "), new ItemPlantillaDTO(2, "x".repeat(51))));
+                List.of(new ItemPlantillaDTO(1, " "), new ItemPlantillaDTO(2, "x".repeat(201))));
 
         List<String> errores = gestor.altaPlantilla(datos);
 

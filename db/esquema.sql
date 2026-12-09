@@ -67,8 +67,8 @@ CREATE TABLE pregunta (
     codigo              VARCHAR(20)  PRIMARY KEY DEFAULT ('P' || LPAD(nextval('seq_pregunta')::TEXT, 5, '0')),
     codigo_factor       VARCHAR(20)  NOT NULL REFERENCES factor,
     nombre              VARCHAR(40)  NOT NULL,
-    enunciado           VARCHAR(80)  NOT NULL,
-    descripcion         VARCHAR(100),
+    enunciado           VARCHAR(255) NOT NULL,
+    descripcion         VARCHAR(255),
     eliminado           BOOLEAN NOT NULL DEFAULT FALSE
 );
 -- La pregunta no se repite en el factor, ni por nombre ni por enunciado (CU021, obs. 1)
@@ -80,7 +80,7 @@ CREATE TABLE opcion_respuesta (
     id_opcion           SERIAL PRIMARY KEY,
     codigo_pregunta     VARCHAR(20)  NOT NULL REFERENCES pregunta ON DELETE CASCADE,
     orden_visualizacion INTEGER      NOT NULL,
-    descripcion         VARCHAR(50)  NOT NULL,
+    descripcion         VARCHAR(200) NOT NULL,
     ponderacion         NUMERIC(4,2) NOT NULL CHECK (ponderacion >= 0),
     UNIQUE (codigo_pregunta, orden_visualizacion),
     UNIQUE (codigo_pregunta, descripcion)
@@ -99,7 +99,7 @@ CREATE TABLE pregunta_evaluacion (
     id_pregunta_evaluacion  SERIAL PRIMARY KEY,
     id_evaluacion           INTEGER     NOT NULL REFERENCES evaluacion ON DELETE CASCADE,
     codigo_pregunta         VARCHAR(20) NOT NULL REFERENCES pregunta,   -- "copia de" (de ahí sale el factor)
-    enunciado               VARCHAR(80) NOT NULL,
+    enunciado               VARCHAR(255) NOT NULL,
     UNIQUE (id_evaluacion, codigo_pregunta)
 );
 
@@ -107,7 +107,7 @@ CREATE TABLE opcion_evaluacion (
     id_opcion_evaluacion    SERIAL PRIMARY KEY,
     id_pregunta_evaluacion  INTEGER      NOT NULL REFERENCES pregunta_evaluacion ON DELETE CASCADE,
     orden_visualizacion     INTEGER      NOT NULL,
-    descripcion             VARCHAR(50)  NOT NULL,
+    descripcion             VARCHAR(200) NOT NULL,
     ponderacion             NUMERIC(4,2) NOT NULL CHECK (ponderacion >= 0),
     UNIQUE (id_pregunta_evaluacion, orden_visualizacion)
 );
@@ -149,7 +149,7 @@ CREATE TABLE pregunta_cuestionario (
     orden_presentacion          INTEGER     NOT NULL,
     id_opcion_elegida           INTEGER     REFERENCES opcion_evaluacion,  -- NULL hasta responder
     fecha_hora_respuesta        TIMESTAMP,
-    descripcion_opcion_elegida  VARCHAR(50),
+    descripcion_opcion_elegida  VARCHAR(200),
     ponderacion_obtenida        NUMERIC(4,2),
     FOREIGN KEY (id_cuestionario, nro_bloque) REFERENCES bloque_preguntas ON DELETE CASCADE,
     UNIQUE (id_cuestionario, id_pregunta_evaluacion),
@@ -185,7 +185,7 @@ CREATE UNIQUE INDEX ux_plantilla_nombre ON plantilla_respuesta (nombre) WHERE NO
 CREATE TABLE item_plantilla (
     id_plantilla        INTEGER     REFERENCES plantilla_respuesta ON DELETE CASCADE,
     orden_visualizacion INTEGER,
-    descripcion         VARCHAR(50) NOT NULL,
+    descripcion         VARCHAR(200) NOT NULL,
     PRIMARY KEY (id_plantilla, orden_visualizacion),
     UNIQUE (id_plantilla, descripcion)
 );

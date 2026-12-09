@@ -26,7 +26,7 @@ public class GestorPlantillasRespuesta {
 
     private static final int LARGO_NOMBRE = 50;
     private static final int LARGO_DESCRIPCION = 200;
-    private static final int LARGO_DESCRIPCION_ITEM = 50;
+    private static final int LARGO_DESCRIPCION_ITEM = 200;
     private static final int MINIMO_ITEMS = 2;
 
     private final PlantillaRespuestaDAO plantillaRespuestaDAO;

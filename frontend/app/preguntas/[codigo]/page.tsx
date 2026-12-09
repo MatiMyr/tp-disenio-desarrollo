@@ -26,8 +26,8 @@ type PreguntaDetalleDTO = {
 };
 
 const LARGO_NOMBRE = 40;
-const LARGO_ENUNCIADO = 80;
-const LARGO_DESCRIPCION = 100;
+const LARGO_ENUNCIADO = 255;
+const LARGO_DESCRIPCION = 255;
 
 function aNumero(valor: string): number | null {
   const limpio = valor.replace(',', '.').trim();

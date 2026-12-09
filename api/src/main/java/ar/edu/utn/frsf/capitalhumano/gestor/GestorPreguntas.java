@@ -34,9 +34,10 @@ public class GestorPreguntas {
     private static final int MINIMO_OPCIONES = 2;
 
     private static final int LARGO_NOMBRE = 40;
-    private static final int LARGO_ENUNCIADO = 80;
-    private static final int LARGO_DESCRIPCION = 100;
-    private static final int LARGO_DESCRIPCION_OPCION = 50;
+    /** Alcanza para las preguntas y opciones de ejemplo del enunciado (hasta 96 y 110 caracteres). */
+    private static final int LARGO_ENUNCIADO = 255;
+    private static final int LARGO_DESCRIPCION = 255;
+    private static final int LARGO_DESCRIPCION_OPCION = 200;
 
     private final PreguntaDAO preguntaDAO;
     private final FactorDAO factorDAO;

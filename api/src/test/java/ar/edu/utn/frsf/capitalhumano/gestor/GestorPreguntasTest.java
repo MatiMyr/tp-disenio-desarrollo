@@ -105,6 +105,20 @@ class GestorPreguntasTest {
     }
 
     @Test
+    @DisplayName("CU021: acepta preguntas tan largas como los ejemplos del enunciado")
+    void altaPreguntaConEnunciadoLargoComoLosEjemplos() {
+        when(factorDAO.buscarPorCodigo("F001")).thenReturn(factor);
+        String enunciado = "Cuando un integrante de su equipo comete un error frente a un cliente, "
+                + "¿cuál es su primera reacción y cómo lo acompaña después?";
+
+        List<String> errores = gestor.altaPregunta(datos("NUEVA", enunciado, "D".repeat(110), 5.0, 5.0));
+
+        assertTrue(enunciado.length() > 100);
+        assertTrue(errores.isEmpty());
+        verify(preguntaDAO).guardar(any(Pregunta.class));
+    }
+
+    @Test
     @DisplayName("CU021: informa todos los errores juntos y no guarda")
     void altaPreguntaConErroresNoGuarda() {
         when(factorDAO.buscarPorCodigo("F001")).thenReturn(factor);
@@ -221,7 +235,7 @@ class GestorPreguntasTest {
         when(preguntaDAO.buscarPorCodigo(CODIGO)).thenReturn(preguntaGuardada());
 
         List<String> errores = modificar(CODIGO,
-                datos("N".repeat(41), "E".repeat(81), "D".repeat(101), 5.0, 5.0));
+                datos("N".repeat(41), "E".repeat(256), "D".repeat(256), 5.0, 5.0));
 
         assertEquals(1, errores.size());
         assertTrue(errores.get(0).contains("Nombre de Pregunta"));

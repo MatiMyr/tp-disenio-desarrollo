@@ -16,7 +16,7 @@ type Item = { orden: string; descripcion: string };
 
 const LARGO_NOMBRE = 50;
 const LARGO_DESCRIPCION = 200;
-const LARGO_DESCRIPCION_ITEM = 50;
+const LARGO_DESCRIPCION_ITEM = 200;
 const MAXIMO_ITEMS = 10;
 
 function itemsIniciales(): Item[] {

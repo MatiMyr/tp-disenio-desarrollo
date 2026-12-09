@@ -20,9 +20,9 @@ type PlantillaDetalleDTO = PlantillaDTO & { items: { orden: number; descripcion:
 type Opcion = { orden: string; descripcion: string; ponderacion: string };
 
 const LARGO_NOMBRE = 40;
-const LARGO_ENUNCIADO = 80;
-const LARGO_DESCRIPCION = 100;
-const LARGO_DESCRIPCION_OPCION = 50;
+const LARGO_ENUNCIADO = 255;
+const LARGO_DESCRIPCION = 255;
+const LARGO_DESCRIPCION_OPCION = 200;
 const MAXIMO_OPCIONES = 10;
 
 function opcionVacia(orden: number): Opcion {
