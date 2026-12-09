@@ -1,0 +1,88 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+title CU001 - Autenticar usuario y uso del token de sesión
+
+actor Usuario
+boundary ":UIIngreso" as UI
+control ":AuthController" as AC
+control ":GestorAutenticacion" as GA
+participant ":ILDAP" as LDAP
+participant ":ConsultorDAO" as CDAO
+participant ":CandidatoDAO" as CaDAO
+participant ":CuestionarioDAO" as QDAO
+participant ":RegistroSesiones" as RS
+participant ":InterceptorSesion" as IS
+
+Usuario -> UI : Elige el tipo de acceso e ingresa sus datos
+alt consultor
+  UI -> AC : POST /auth/consultor (usuario, contraseña)
+  AC -> GA : iniciarSesionConsultor(credenciales)
+  activate GA
+  opt falta usuario o contraseña
+    GA --> AC : ErroresValidacionException (todos los errores juntos)
+    AC --> UI : 400 {"errores": [...]}
+  end
+  GA -> GA : autenticarConsultor(usuario, contrasena)
+  GA -> LDAP : validarCredenciales(usuario, contrasena)
+  LDAP --> GA : boolean
+  opt credenciales inválidas
+    GA --> AC : "El usuario o la contraseña no son válidos"
+    AC --> UI : 400
+    UI --> Usuario : Muestra el error y blanquea la contraseña
+  end
+  GA -> CDAO : buscarOCrear(usuario)
+  CDAO --> GA : consultor
+  GA -> RS : abrirSesionConsultor(nombreUsuario)
+  RS --> GA : token
+  GA --> AC : ConsultorAutenticadoDTO(nombreUsuario, token)
+  deactivate GA
+  AC --> UI : 200
+  UI --> Usuario : Pantalla principal
+else candidato
+  UI -> AC : POST /auth/candidato (tipo y nro de documento, clave)
+  AC -> GA : iniciarSesionCandidato(credenciales)
+  activate GA
+  opt faltan datos o tipo de documento inválido
+    GA --> AC : ErroresValidacionException (todos los errores juntos)
+    AC --> UI : 400 {"errores": [...]}
+  end
+  GA -> GA : autenticarCandidato(tipo, nroDocumento, clave)
+  GA -> CaDAO : buscarPorTipoYNroDocumento(tipo, nroDocumento)
+  CaDAO --> GA : candidato
+  GA -> QDAO : buscarActivoOEnProceso(candidato)
+  QDAO --> GA : cuestionario
+  opt no existe, no tiene cuestionario o la clave no coincide
+    GA --> AC : "Los datos ingresados no son válidos..."
+    AC --> UI : 400
+  end
+  GA -> RS : abrirSesionCandidato(idCuestionario)
+  RS --> GA : token
+  GA --> AC : CuestionarioAsignadoDTO(idCuestionario, token)
+  deactivate GA
+  AC --> UI : 200
+  UI --> Usuario : Sigue con CU026
+end
+
+== Cada pedido posterior ==
+UI -> IS : pedido con Authorization: Bearer <token>
+IS -> RS : buscar(token)
+RS --> IS : sesión
+alt sin sesión (no hay token, venció o se reinició la API)
+  IS --> UI : 401
+  UI --> Usuario : Borra la sesión y vuelve al ingreso\n"La sesión venció o ya no es válida"
+else candidato que pide otro cuestionario o un endpoint de consultor
+  IS --> UI : 403
+else sesión válida
+  IS -> IS : deja el consultor en el pedido (lo lee UsuarioActual)
+  note right of IS : el pedido sigue al controller
+end
+
+== Cerrar sesión ==
+UI -> AC : POST /auth/cerrar
+AC -> GA : cerrarSesion(token)
+GA -> RS : cerrar(token)
+@enduml

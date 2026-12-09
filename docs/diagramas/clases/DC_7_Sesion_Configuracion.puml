@@ -1,0 +1,130 @@
+@startuml
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam packageStyle rectangle
+skinparam shadowing false
+hide empty members
+title DC_7 - Sesión por token, configuración y auditoría (CU001)
+package "Presentación (controller)" {
+  class AuthController <<boundary>> {
+    +autenticarConsultor(credenciales : CredencialesConsultorDTO) : ConsultorAutenticadoDTO
+    +autenticarCandidato(credenciales : CredencialesCandidatoDTO) : CuestionarioAsignadoDTO
+    +cerrarSesion(authorization : String)
+  }
+  class ConfiguracionController <<boundary>> {
+    +obtenerConfiguracion() : ConfiguracionDTO
+  }
+  class UsuarioActual <<boundary>> {
+    +actual() : Consultor
+  }
+}
+package "Configuración web (config)" {
+  class InterceptorSesion {
+    {static} +ATRIBUTO_CONSULTOR : String
+    -registro : RegistroSesiones
+    +preHandle(request : HttpServletRequest, response : HttpServletResponse, handler : Object) : boolean
+  }
+  class RegistroSesiones {
+    -sesiones : Map<String, Sesion>
+    -azar : SecureRandom
+    +abrirSesionConsultor(nombreUsuario : String) : String
+    +abrirSesionCandidato(idCuestionario : int) : String
+    +buscar(token : String) : Optional<Sesion>
+    +cerrar(token : String)
+  }
+  class SesionNoAutorizadaException {
+  }
+  class Sesion <<record>> {
+    -nombreUsuario : String
+    -idCuestionario : Integer
+  }
+}
+package "Gestores" {
+  class GestorAutenticacion <<control>> {
+    +autenticarConsultor(usuario : String, contrasena : String) : Consultor
+    +autenticarCandidato(tipo : TipoDocumento, nroDocumento : String, clave : String) : int
+    +iniciarSesionConsultor(credenciales : CredencialesConsultorDTO) : ConsultorAutenticadoDTO
+    +iniciarSesionCandidato(credenciales : CredencialesCandidatoDTO) : CuestionarioAsignadoDTO
+    +obtenerConsultor(nombreUsuario : String) : Consultor
+    +iniciarSesionConsultor(usuario : String, contrasena : String) : ConsultorAutenticadoDTO
+    +iniciarSesionCandidato(tipo : TipoDocumento, nroDocumento : String, clave : String) : CuestionarioAsignadoDTO
+    +cerrarSesion(token : String)
+  }
+  class GestorConfiguracion <<control>> {
+    +obtenerConfiguracion() : ConfiguracionDTO
+    +obtenerCandidatosPorPagina() : int
+  }
+  class GestorAuditoria <<control>> {
+    +registrarBaja(consultor : Consultor, entidadAfectada : String, fechaHora : DateTime)
+    +registrarEjecucionProceso(fechaHora : DateTime, accion : String)
+  }
+}
+package "DTO" {
+  class CredencialesConsultorDTO <<DTO>> {
+    -usuario : String
+    -contrasena : String
+  }
+  class CredencialesCandidatoDTO <<DTO>> {
+    -tipoDocumento : String
+    -nroDocumento : String
+    -clave : String
+  }
+  class ConsultorAutenticadoDTO <<DTO>> {
+    -nombreUsuario : String
+    -token : String
+  }
+  class CuestionarioAsignadoDTO <<DTO>> {
+    -idCuestionario : int
+    -token : String
+  }
+  class ConfiguracionDTO <<DTO>> {
+    -candidatosPorPagina : int
+  }
+}
+package "Externo" {
+  interface ILDAP <<interface>> {
+    +validarCredenciales(usuario : String, contrasena : String) : boolean
+  }
+}
+package "Persistencia" {
+  interface ConsultorDAO <<interface>>
+  interface CandidatoDAO <<interface>>
+  interface CuestionarioDAO <<interface>>
+  interface IConfiguracionDAO <<interface>>
+  interface RegistroAuditoriaDAO <<interface>>
+}
+class Consultor <<entity>>
+AuthController --> GestorAutenticacion
+ConfiguracionController --> GestorConfiguracion
+UsuarioActual --> GestorAutenticacion
+UsuarioActual ..> Consultor
+InterceptorSesion --> RegistroSesiones
+InterceptorSesion ..> SesionNoAutorizadaException : <<throws>>
+RegistroSesiones "1" *-- "*" Sesion
+GestorAutenticacion --> ILDAP
+GestorAutenticacion --> RegistroSesiones
+GestorAutenticacion --> ConsultorDAO
+GestorAutenticacion --> CandidatoDAO
+GestorAutenticacion --> CuestionarioDAO
+GestorConfiguracion --> IConfiguracionDAO
+GestorAuditoria --> RegistroAuditoriaDAO
+GestorAuditoria ..> Consultor
+GestorAutenticacion ..> ConsultorAutenticadoDTO
+GestorAutenticacion ..> CredencialesCandidatoDTO
+GestorAutenticacion ..> CredencialesConsultorDTO
+GestorAutenticacion ..> CuestionarioAsignadoDTO
+GestorConfiguracion ..> ConfiguracionDTO
+note bottom of InterceptorSesion
+  Corre antes de cada pedido (menos /auth/**, Swagger y /error).
+  Lee Authorization: Bearer <token>, busca la sesión en
+  RegistroSesiones y deja el consultor o el cuestionario en el
+  pedido. Sin token válido: 401. Un candidato que pide otro
+  cuestionario o un endpoint de consultor: 403.
+end note
+note bottom of GestorAutenticacion
+  Valida los datos de ingreso (todos los errores juntos),
+  autentica contra el LDAP (consultor) o con la clave del
+  cuestionario (candidato) y abre la sesión.
+end note
+@enduml
