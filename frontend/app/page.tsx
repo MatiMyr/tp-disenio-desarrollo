@@ -8,6 +8,7 @@ import { CampoSelect, CampoTexto } from '@/components/Campo';
 import { ListaErrores } from '@/components/Mensaje';
 import { api, mensajesDeError } from '@/lib/api';
 import { guardarConsultor, guardarCuestionario } from '@/lib/sesion';
+import Marca from '@/components/Marca';
 
 type Rol = 'consultor' | 'candidato';
 
@@ -71,10 +72,7 @@ export default function PantallaIngreso() {
     <div className="pantalla">
       <header className="hdr">
         <span className="hdr-logo">
-          <span className="hdr-logo-mark">EP</span>
-          <span className="hdr-logo-text">
-            Eval<span>Pro</span>
-          </span>
+          <Marca />
         </span>
         <div className="hdr-divider" />
         <div className="hdr-breadcrumb">

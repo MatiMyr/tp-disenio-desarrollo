@@ -8,6 +8,7 @@ import Mensaje, { ListaErrores } from '@/components/Mensaje';
 import Panel from '@/components/Panel';
 import { api, mensajesDeError } from '@/lib/api';
 import { cerrarSesion, cuestionarioActual } from '@/lib/sesion';
+import Marca from '@/components/Marca';
 
 type CuestionarioDTO = {
   nombreCandidato: string;
@@ -137,10 +138,7 @@ export default function PantallaCuestionario() {
   const encabezado = (
     <header className="hdr">
       <span className="hdr-logo">
-        <span className="hdr-logo-mark">EP</span>
-        <span className="hdr-logo-text">
-          Eval<span>Pro</span>
-        </span>
+        <Marca />
       </span>
       <div className="hdr-divider" />
       <div className="hdr-breadcrumb">

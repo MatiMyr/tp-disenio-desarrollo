@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { cerrarSesion } from '@/lib/sesion';
+import Marca from './Marca';
 
 export type Miga = { texto: string; ruta?: string };
 
@@ -33,10 +34,7 @@ export default function Encabezado({ migas, usuario, inicialesUsuario }: Props) 
   return (
     <header className="hdr">
       <button className="hdr-logo" onClick={() => router.push('/inicio')} title="Ir al inicio">
-        <span className="hdr-logo-mark">EP</span>
-        <span className="hdr-logo-text">
-          Eval<span>Pro</span>
-        </span>
+        <Marca />
       </button>
       <div className="hdr-divider" />
       <nav className="hdr-breadcrumb">

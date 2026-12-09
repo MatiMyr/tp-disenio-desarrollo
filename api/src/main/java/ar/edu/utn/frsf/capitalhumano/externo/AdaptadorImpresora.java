@@ -74,7 +74,7 @@ public class AdaptadorImpresora implements IImpresora {
         tabla.setWidthPercentage(100);
         tabla.setSpacingAfter(10);
 
-        PdfPCell logo = new PdfPCell(new Phrase("EP",
+        PdfPCell logo = new PdfPCell(new Phrase("CH",
                 FontFactory.getFont(FontFactory.HELVETICA_BOLD, 15, Color.WHITE)));
         logo.setBackgroundColor(PRIMARIO);
         logo.setHorizontalAlignment(Element.ALIGN_CENTER);
